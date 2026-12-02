@@ -125,6 +125,61 @@ class ValueContracts(unittest.TestCase):
         for kind in ("full_time", "part_time", "temporary"):
             self.assertEqual(Employee(entity_id=uuid4(), employment_kind=fact(kind)).employment_kind.value, kind)
 
+    def test_employee_placement_fields_preserve_legacy_replays(self):
+        from app.domain.shared.facts import unknown
+
+        identity = uuid4()
+        old = Employee(entity_id=identity).model_dump(mode="json")
+        self.assertNotIn("office_id", old)
+        self.assertNotIn("manager_employee_id", old)
+        restored = Employee.model_validate(old)
+        self.assertEqual(restored.entity_id, identity)
+        self.assertIsNone(restored.office_id.value)
+        self.assertIsNone(restored.manager_employee_id.value)
+        self.assertEqual(restored.model_dump(mode="json"), old)
+        explicit = Employee(entity_id=identity, office_id=unknown())
+        self.assertIn("office_id", explicit.model_dump(mode="json"))
+        self.assertNotIn("office_id", Contributor.model_fields)
+        self.assertNotIn("manager_employee_id", Contributor.model_fields)
+
+    def test_reporting_endpoints_and_cycles(self):
+        from app.application.enterprise.services import ReferenceError, hydrate_snapshot
+        from app.infrastructure.enterprise.wiring import build_fixture
+
+        root = Path(__file__).resolve().parents[2] / "references"
+        base = build_fixture(root)
+        original = next(r for r in base.records if isinstance(r, Employee))
+        employee_id, manager_id, office_id = uuid4(), uuid4(), uuid4()
+        evidence_id = base.references.provenance.entity_id
+
+        def observed(value):
+            return {"value": value, "epistemic_status": "observed", "evidence_ids": [evidence_id]}
+
+        def hydrate(*records):
+            raw = base.model_dump(mode="json")
+            raw["records"].extend(r.model_dump(mode="json") for r in records)
+            return hydrate_snapshot(raw)
+
+        employee = Employee(entity_id=employee_id, office_id=observed(office_id),
+                            manager_employee_id=observed(manager_id))
+        manager = Employee(entity_id=manager_id, manager_employee_id=observed(original.entity_id))
+        captured = hydrate(employee, manager)
+        restored = next(r for r in captured.records if r.entity_id == employee_id)
+        self.assertEqual(restored.office_id.value, office_id)
+        self.assertEqual(restored.manager_employee_id.value, manager_id)
+        self.assertFalse(restored.permits("approve"))
+        with self.assertRaisesRegex(ReferenceError, "mistyped Employee"):
+            hydrate(employee)
+        with self.assertRaisesRegex(ReferenceError, "mistyped Employee"):
+            hydrate(employee, Contributor(entity_id=manager_id))
+        with self.assertRaisesRegex(ReferenceError, "cycle in Employee"):
+            hydrate(Employee(entity_id=employee_id, manager_employee_id=observed(employee_id)))
+        with self.assertRaisesRegex(ReferenceError, "cycle in Employee"):
+            hydrate(employee, Employee(entity_id=manager_id, manager_employee_id=observed(employee_id)))
+        missing_evidence = Employee(entity_id=employee_id, office_id=fact(office_id))
+        with self.assertRaisesRegex(ReferenceError, "mistyped QualityEvidence"):
+            hydrate(missing_evidence)
+
     def test_resources_and_roles_never_grant_permission(self):
         for cls in (Employee, Contributor, Agent):
             resource = cls(entity_id=uuid4())
