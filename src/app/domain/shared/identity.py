@@ -7,6 +7,8 @@ Text = Annotated[str, StringConstraints(strict=True, strip_whitespace=False, min
 ProjectId = NewType("ProjectId", UUID)
 PartyId = NewType("PartyId", UUID)
 ResourceId = NewType("ResourceId", UUID)
+EmployeeId = NewType("EmployeeId", UUID)
+OfficeId = NewType("OfficeId", UUID)
 PhaseId = NewType("PhaseId", UUID)
 SubsystemId = NewType("SubsystemId", UUID)
 TaskId = NewType("TaskId", UUID)

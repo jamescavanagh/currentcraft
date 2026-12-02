@@ -10,6 +10,7 @@ from app.application.process.lifecycle import derive_object_events
 from app.application.process.contracts import AuthorityRef
 from app.domain.shared.facts import Fact
 from app.domain.shared.quantities import Quantity
+from app.domain.employee.employee_entity import Employee
 from app.domain.workforce.resource import Resource
 from app.domain.shared.contexts import SubsystemContext
 from .contracts import (EnterpriseSnapshot, ReferenceDictionary, Project, Phase, WBS,
@@ -152,7 +153,7 @@ def validate_snapshot(snapshot: EnterpriseSnapshot) -> None:
         "system_id": System, "parent_wbs_id": WBS, "location_id": Location,
         "subsystem_id": Subsystem, "phase_id": Phase, "wbs_id": WBS,
         "bom_id": BOM, "shipment_id": Shipment, "asset_id": AssetInstance,
-        "resource_id": Resource, "task_id": Task}
+        "resource_id": Resource, "task_id": Task, "manager_employee_id": Employee}
     for record in snapshot.records:
         for eid in record.evidence_ids:
             resolve(eid, QualityEvidence)
@@ -208,7 +209,7 @@ def validate_snapshot(snapshot: EnterpriseSnapshot) -> None:
         raise ReferenceError("duplicate reference code in one set")
 
     for cls, field in ((Revision, "supersedes_id"), (WBS, "parent_wbs_id"),
-                       (ReferenceValue, "superseded_by_id")):
+                       (ReferenceValue, "superseded_by_id"), (Employee, "manager_employee_id")):
         for record in snapshot.records:
             if not isinstance(record, cls):
                 continue

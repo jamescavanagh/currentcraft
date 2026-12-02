@@ -143,6 +143,8 @@ Employee resource; never a subtype of third-party Contributor.
 | `party_id` | `Fact[NewType]` | no (`unknown()`) |  |
 | `name` | `Fact[Annotated[str, StringConstraints]]` | no (`unknown()`) |  |
 | `employment_kind` | `Fact[Literal['full_time', 'part_time', 'temporary']]` | no (`unknown()`) |  |
+| `office_id` | `Fact[NewType]` | no (`unknown()`) | Opaque office ID in the deployment registry. |
+| `manager_employee_id` | `Fact[NewType]` | no (`unknown()`) | Direct reporting manager's Employee ID; does not grant authority. |
 
 ### `Contributor`
 

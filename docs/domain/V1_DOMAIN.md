@@ -85,7 +85,7 @@ side effects or transitions are inferred from record construction.
 | QualityEvidence / evidence entity | source/version/locator/status, valid/recorded time, source hash | no assertion of source truth or human approval | S1,S2; identity/time supplied |
 | Party / entity | shared party identity and evidenced name | no implicit role or decision rights | S1; added because Organization is only a placeholder |
 | Resource / entity base | party ID and evidenced name | execution identity distinct from party; no implicit permission | S1; exact permissions unresolved |
-| Employee / resource | employment kind fact | full_time, part_time, temporary are S1 categories; unknown allowed | S1; sibling of Contributor |
+| Employee / resource | employment kind, office and direct-manager facts | unknown allowed; manager targets another Employee and links cannot cycle | S1; sibling of Contributor; offices resolve in the deployment registry |
 | Contributor / resource | third-party labor and provider-party fact | sibling of Employee | S1 |
 | Agent / resource | AI model reference fact | never human authority | S1; permission policy unresolved |
 | Client, Vendor / classifications | party ID | classification does not grant authority | S1 |
@@ -116,6 +116,20 @@ side effects or transitions are inferred from record construction.
 | DateBounds / value | independently known/unknown agreement dates | known end cannot precede start; comparison is model-level | S6 D08; encoding proposed |
 | Derivation / value | method reference and input evidence IDs | acyclic resolved support graph; no executable method or inference correctness policy | S6; encoding proposed |
 | ConsultantApprovalClaim / application record | claim/engagement IDs, context, canonical authority, executor Fact and evidence missingness | always unverified; reference/context validation does not grant rights | S6 D05; operating policy blocked |
+
+## Employee placement and reporting
+
+`office_id` is an opaque `OfficeId` fact. The office registry is deployment-owned;
+it is not the project-scoped `Location` entity. This contract captures an office
+reference but does not look it up, map source labels, or infer an office from a
+territory. A deployment writing office assignments must verify the registry link.
+
+`manager_employee_id` is an opaque `EmployeeId` fact. A known manager must be an
+Employee in the snapshot, not a Contributor or party. Self-links and cycles are
+rejected. Missing manager facts mean unknown, not a verified root, and no link
+implies permissions or decision authority. Existing Employee IDs are unchanged.
+Old payloads that omit the new fields still load as unknown and replay without
+adding fields; explicitly supplied facts use the existing evidence rules.
 
 ## Readiness and authority
 

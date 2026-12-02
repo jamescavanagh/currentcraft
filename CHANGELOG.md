@@ -1,3 +1,9 @@
+# Unreleased: employee office and direct manager facts
+
+- Add optional evidenced office and direct-manager references to Employee. Existing identity and omitted-field replay behavior remain unchanged.
+- Reject missing or mistyped manager endpoints and reporting cycles in enterprise snapshots. Office resolution remains the deployment registry's responsibility.
+- No Contributor changes, workbook mappings, authority changes, migration, or deployment.
+
 # Unreleased: seed-robust numerical recovery
 
 - Seed Newton from grid coordinates plus previously recovered critical points.
