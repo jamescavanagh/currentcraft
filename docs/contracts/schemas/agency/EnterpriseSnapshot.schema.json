@@ -1133,8 +1133,16 @@
           "title": "Kind",
           "type": "string"
         },
+        "manager_employee_id": {
+          "$ref": "#/$defs/Fact_NewType_",
+          "description": "Direct reporting manager's Employee ID; does not grant authority."
+        },
         "name": {
           "$ref": "#/$defs/app__domain__shared__facts__Fact_Annotated_str__StringConstraints____1"
+        },
+        "office_id": {
+          "$ref": "#/$defs/Fact_NewType_",
+          "description": "Opaque office ID in the deployment registry."
         },
         "party_id": {
           "$ref": "#/$defs/Fact_NewType_"
