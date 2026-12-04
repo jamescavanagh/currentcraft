@@ -1,0 +1,221 @@
+{
+  "$defs": {
+    "PathFulfillmentProjection": {
+      "additionalProperties": false,
+      "properties": {
+        "authorizes_execution": {
+          "const": false,
+          "default": false,
+          "description": "Simulation never authorizes execution.",
+          "title": "Authorizes Execution",
+          "type": "boolean"
+        },
+        "blocked_occupancy_by_epoch": {
+          "description": "Cumulative blocked mass after each epoch for explicit synthetic damage accounting.",
+          "items": {
+            "type": "number"
+          },
+          "title": "Blocked Occupancy By Epoch",
+          "type": "array"
+        },
+        "clause_id": {
+          "description": "Opaque clause identity, not a legal certification.",
+          "title": "Clause Id",
+          "type": "string"
+        },
+        "evidence_floor_edge_ids": {
+          "default": [],
+          "description": "All known minimum-evidence edges; not proof of a critical path or process bottleneck.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Floor Edge Ids",
+          "type": "array"
+        },
+        "expected_epochs_to_absorption": {
+          "description": "Expected eventual absorption time from the declared start state.",
+          "minimum": 0,
+          "title": "Expected Epochs To Absorption",
+          "type": "number"
+        },
+        "horizon_blocked": {
+          "description": "Mass absorbed into blocked by the finite requested horizon.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Horizon Blocked",
+          "type": "number"
+        },
+        "horizon_epochs": {
+          "description": "Actual finite rollout horizon; no silent truncation.",
+          "maximum": 120,
+          "minimum": 1,
+          "title": "Horizon Epochs",
+          "type": "integer"
+        },
+        "horizon_fulfilled": {
+          "description": "Mass absorbed into fulfilled by the finite requested horizon.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Horizon Fulfilled",
+          "type": "number"
+        },
+        "is_incomplete_search": {
+          "description": "True when finite horizon leaves unresolved mass above the declared threshold.",
+          "title": "Is Incomplete Search",
+          "type": "boolean"
+        },
+        "method": {
+          "description": "Executed numerical method, not an inferred runtime claim.",
+          "enum": [
+            "python-pivoted-solve",
+            "numpy-solve"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "min_evidence_score": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Model-wide minimum edge evidence, not transition probability or enumerated path score; None means unknown.",
+          "title": "Min Evidence Score"
+        },
+        "model_digest": {
+          "description": "Digest of the exact declared transition model and revision.",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Model Digest",
+          "type": "string"
+        },
+        "model_id": {
+          "description": "Opaque synthetic model identity.",
+          "title": "Model Id",
+          "type": "string"
+        },
+        "model_revision": {
+          "description": "Exact modeled revision.",
+          "title": "Model Revision",
+          "type": "string"
+        },
+        "modeled_state_ids": {
+          "description": "Canonical transient state vocabulary, not an asserted realized execution path.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Modeled State Ids",
+          "type": "array"
+        },
+        "prob_contract_blocked": {
+          "description": "Eventual terminal blocked probability for this model, not legal breach or exhaustive search proof.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Prob Contract Blocked",
+          "type": "number"
+        },
+        "prob_contract_fulfilled": {
+          "description": "Eventual modeled fulfilled absorption probability, not observed actual fulfillment.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Prob Contract Fulfilled",
+          "type": "number"
+        },
+        "requires_hil_release": {
+          "const": true,
+          "default": true,
+          "description": "Consequences require separate accountable human release.",
+          "title": "Requires Hil Release",
+          "type": "boolean"
+        },
+        "residual": {
+          "description": "Measured maximum linear-system residual.",
+          "minimum": 0,
+          "title": "Residual",
+          "type": "number"
+        },
+        "schema_version": {
+          "const": "contract-markov/v1",
+          "default": "contract-markov/v1",
+          "description": "Versioned evaluation boundary shared by all three PRs.",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "tolerance": {
+          "default": 1e-09,
+          "description": "Absolute stochastic and residual tolerance.",
+          "exclusiveMinimum": 0,
+          "title": "Tolerance",
+          "type": "number"
+        },
+        "unresolved_probability_mass": {
+          "description": "Mass remaining transient at the finite horizon; never reassigned to blocked.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Unresolved Probability Mass",
+          "type": "number"
+        }
+      },
+      "required": [
+        "clause_id",
+        "model_digest",
+        "model_id",
+        "model_revision",
+        "modeled_state_ids",
+        "prob_contract_fulfilled",
+        "prob_contract_blocked",
+        "expected_epochs_to_absorption",
+        "horizon_fulfilled",
+        "horizon_blocked",
+        "unresolved_probability_mass",
+        "blocked_occupancy_by_epoch",
+        "horizon_epochs",
+        "is_incomplete_search",
+        "method",
+        "residual"
+      ],
+      "title": "PathFulfillmentProjection",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "contract_id": {
+      "description": "Opaque contract handle.",
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "projections": {
+      "description": "Modeled baseline readings, not actual contract status.",
+      "items": {
+        "$ref": "#/$defs/PathFulfillmentProjection"
+      },
+      "title": "Projections",
+      "type": "array"
+    },
+    "snapshot_revision": {
+      "description": "Exact synthetic baseline revision.",
+      "title": "Snapshot Revision",
+      "type": "string"
+    },
+    "source_digest": {
+      "description": "Digest-pinned baseline snapshot.",
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Source Digest",
+      "type": "string"
+    }
+  },
+  "required": [
+    "contract_id",
+    "snapshot_revision",
+    "source_digest",
+    "projections"
+  ],
+  "title": "FulfillmentSummary",
+  "type": "object"
+}
