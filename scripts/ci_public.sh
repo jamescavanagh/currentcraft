@@ -15,6 +15,7 @@ modules = (
     "tests.test_http_e2e", "tests.test_http_api", "tests.test_http_settings",
     "tests.test_http_layering", "tests.test_http_document_projection",
     "tests.test_http_documents", "tests.test_http_intake",
+    "tests.test_http_telemetry_compatibility",
     "tests.test_intake_parser_limits", "tests.test_intake_receipts",
     "tests.test_intake_wiring",
 )
