@@ -1,3 +1,8 @@
+# Unreleased: canonical Employee placement payloads
+
+- Fix PR #59 follow-up: `office_id` and `manager_employee_id` were omitted by construction history (`model_fields_set`), so an Employee built with an explicit default unknown serialized differently from an equal one, changed the snapshot digest and raised a false entity `VersionConflict` on replay. The default unknown is now omitted by value; reasoned unknowns and known facts are always kept.
+- Legacy payloads are byte-stable. No schema, contract, authority, migration or deployment change.
+
 # Unreleased: employee office and direct manager facts
 
 - Add optional evidenced office and direct-manager references to Employee. Existing identity and omitted-field replay behavior remain unchanged.
