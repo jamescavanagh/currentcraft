@@ -1,0 +1,46 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "authorizes_execution": {
+      "const": false,
+      "default": false,
+      "description": "A proposal does not create a hold or execution authority.",
+      "title": "Authorizes Execution",
+      "type": "boolean"
+    },
+    "expected_source_version": {
+      "description": "Version that a future transactional staging adapter must compare.",
+      "minimum": 0,
+      "title": "Expected Source Version",
+      "type": "integer"
+    },
+    "proposal_id": {
+      "description": "Opaque deterministic proposal/idempotency reference.",
+      "title": "Proposal Id",
+      "type": "string"
+    },
+    "reason": {
+      "description": "Why human review is requested, not an actual hold or release event.",
+      "enum": [
+        "no_viable_candidate",
+        "incomplete_assessment"
+      ],
+      "title": "Reason",
+      "type": "string"
+    },
+    "source_snapshot_digest": {
+      "description": "Source snapshot whose recommendation may be reviewed.",
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Source Snapshot Digest",
+      "type": "string"
+    }
+  },
+  "required": [
+    "proposal_id",
+    "source_snapshot_digest",
+    "expected_source_version",
+    "reason"
+  ],
+  "title": "EscalationProposal",
+  "type": "object"
+}

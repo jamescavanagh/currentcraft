@@ -1,0 +1,5 @@
+{
+  "purpose": "synthetic offline CLI fixture; not a registered REF ingest format",
+  "snapshot": "contract-0.snapshot.json",
+  "sha256": "86ae6c52480e7a5e15d8a9ac20aecc56f149b10c3a4ef9053f0344f8426f602f"
+}

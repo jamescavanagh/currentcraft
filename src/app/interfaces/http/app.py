@@ -43,4 +43,6 @@ def create_app(
     app.include_router(auth.router, prefix="/v1")
     app.include_router(documents.router, prefix="/v1")
     from .routes.intake import router; app.include_router(router, prefix="/v1")
+    from .routes.simulation import router as simulation_router
+    app.include_router(simulation_router, prefix="/v1")
     return app

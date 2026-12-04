@@ -177,3 +177,34 @@ async def build_container(settings: Settings) -> Container:
         receipts=receipts,
         uow_factory=uow_factory,
     )
+
+
+def build_simulation_service(snapshot_port):
+    """Explicit opt-in composition; creates no migrations, broker, holds or default data.
+
+    An injected container factory may assign this service after supplying a reviewed
+    synthetic snapshot port. Default startup leaves simulation_service=None.
+    """
+    from app.infrastructure.simulation.numpy_markov_solver import NumpyMarkovSolver
+    from app.application.simulation.agentic_evaluator import AgenticUtilityEvaluator
+    from app.application.simulation.dashboard_service import SimulationDashboardService
+
+    solver = NumpyMarkovSolver()
+    return SimulationDashboardService(snapshot_port, AgenticUtilityEvaluator(solver), solver)
+
+
+def build_pinned_simulation_service(snapshot_assets):
+    """Opt-in hash-pinned synthetic baselines; still no persistence, defaults or I/O.
+
+    snapshot_assets is an explicit tuple of infrastructure SnapshotAsset values.
+    A transport SHA-256 proves byte identity, not the asserted source's correctness.
+    """
+    from app.infrastructure.simulation.snapshot_store import PinnedSnapshotProvider
+    from app.application.simulation.dashboard_service import ContractSnapshot
+
+    provider = PinnedSnapshotProvider(
+        snapshot_assets,
+        decode=ContractSnapshot.model_validate_json,
+        identity=lambda snapshot: snapshot.contract_id,
+    )
+    return build_simulation_service(provider)

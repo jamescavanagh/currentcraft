@@ -1,0 +1,354 @@
+{
+  "$defs": {
+    "ClauseScenario": {
+      "additionalProperties": false,
+      "properties": {
+        "baseline": {
+          "$ref": "#/$defs/MarkovChain",
+          "description": "Declared synthetic kernel, not inferred from evidence scores or sparse adjacency."
+        },
+        "clause": {
+          "$ref": "#/$defs/CommercialContractClause",
+          "description": "Synthetic monetary target; never legal fulfillment or execution authority."
+        },
+        "committed_cost": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "default": "0",
+          "description": "Already committed money in the clause currency.",
+          "title": "Committed Cost"
+        },
+        "damages_enabled": {
+          "default": false,
+          "description": "Explicit hypothetical blocked-occupancy penalty; not a legal entitlement.",
+          "title": "Damages Enabled",
+          "type": "boolean"
+        },
+        "requirements": {
+          "$ref": "#/$defs/RequirementGraph",
+          "description": "Explicit mandatory prerequisite AND basis, separate from the target deliverable; no averaging of prerequisites."
+        },
+        "success_value": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "description": "Explicit monetary scale for scenario success utility.",
+          "title": "Success Value"
+        }
+      },
+      "required": [
+        "clause",
+        "requirements",
+        "baseline",
+        "success_value"
+      ],
+      "title": "ClauseScenario",
+      "type": "object"
+    },
+    "CommercialContractClause": {
+      "properties": {
+        "allocated_budget": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Allocated Budget"
+        },
+        "authorizes_execution": {
+          "default": false,
+          "title": "Authorizes Execution",
+          "type": "boolean"
+        },
+        "clause_id": {
+          "title": "Clause Id",
+          "type": "string"
+        },
+        "contract_id": {
+          "title": "Contract Id",
+          "type": "string"
+        },
+        "currency": {
+          "default": "USD",
+          "title": "Currency",
+          "type": "string"
+        },
+        "deliverable_node_id": {
+          "title": "Deliverable Node Id",
+          "type": "string"
+        },
+        "liquidated_damages_per_epoch": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Liquidated Damages Per Epoch"
+        },
+        "required_fulfillment_floor": {
+          "title": "Required Fulfillment Floor",
+          "type": "number"
+        }
+      },
+      "required": [
+        "clause_id",
+        "contract_id",
+        "deliverable_node_id",
+        "required_fulfillment_floor",
+        "allocated_budget",
+        "liquidated_damages_per_epoch"
+      ],
+      "title": "CommercialContractClause",
+      "type": "object"
+    },
+    "DependencyType": {
+      "enum": [
+        "REQUIRES",
+        "SUPPLIED_BY",
+        "ALLOCATED_TO",
+        "PREDECESSOR_OF",
+        "SUBSTITUTES_FOR"
+      ],
+      "title": "DependencyType",
+      "type": "string"
+    },
+    "MarkovChain": {
+      "properties": {
+        "basis": {
+          "default": "synthetic",
+          "title": "Basis",
+          "type": "string"
+        },
+        "edges": {
+          "items": {
+            "$ref": "#/$defs/MarkovTransitionEdge"
+          },
+          "title": "Edges",
+          "type": "array"
+        },
+        "epoch_unit": {
+          "default": "synthetic-epoch",
+          "title": "Epoch Unit",
+          "type": "string"
+        },
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "model_revision": {
+          "title": "Model Revision",
+          "type": "string"
+        },
+        "start_state": {
+          "title": "Start State",
+          "type": "string"
+        },
+        "transient_states": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Transient States",
+          "type": "array"
+        }
+      },
+      "required": [
+        "model_id",
+        "model_revision",
+        "transient_states",
+        "start_state",
+        "edges"
+      ],
+      "title": "MarkovChain",
+      "type": "object"
+    },
+    "MarkovTransitionEdge": {
+      "properties": {
+        "edge_id": {
+          "title": "Edge Id",
+          "type": "string"
+        },
+        "evidence_score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Evidence Score"
+        },
+        "from_state": {
+          "title": "From State",
+          "type": "string"
+        },
+        "probability": {
+          "title": "Probability",
+          "type": "number"
+        },
+        "to_state": {
+          "title": "To State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from_state",
+        "to_state",
+        "probability",
+        "evidence_score",
+        "edge_id"
+      ],
+      "title": "MarkovTransitionEdge",
+      "type": "object"
+    },
+    "RequirementGraph": {
+      "properties": {
+        "links": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/RequirementLink"
+          },
+          "title": "Links",
+          "type": "array"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/RequirementNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "nodes"
+      ],
+      "title": "RequirementGraph",
+      "type": "object"
+    },
+    "RequirementLink": {
+      "properties": {
+        "destination_id": {
+          "title": "Destination Id",
+          "type": "string"
+        },
+        "edge_id": {
+          "title": "Edge Id",
+          "type": "string"
+        },
+        "relation": {
+          "$ref": "#/$defs/DependencyType"
+        },
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "edge_id",
+        "source_id",
+        "destination_id",
+        "relation"
+      ],
+      "title": "RequirementLink",
+      "type": "object"
+    },
+    "RequirementNode": {
+      "properties": {
+        "mandatory": {
+          "default": true,
+          "title": "Mandatory",
+          "type": "boolean"
+        },
+        "node_id": {
+          "title": "Node Id",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/RequirementState"
+        }
+      },
+      "required": [
+        "node_id",
+        "state"
+      ],
+      "title": "RequirementNode",
+      "type": "object"
+    },
+    "RequirementState": {
+      "enum": [
+        "UNSTARTED",
+        "IN_PROGRESS",
+        "EVIDENCE_PENDING",
+        "FULFILLED",
+        "BLOCKED"
+      ],
+      "title": "RequirementState",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "basis": {
+      "default": "synthetic",
+      "description": "Only synthetic snapshots are accepted in this slice.",
+      "title": "Basis",
+      "type": "string"
+    },
+    "contract_id": {
+      "description": "Opaque public contract handle supplied by a synthetic snapshot provider.",
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "revision": {
+      "description": "Exact opaque snapshot revision.",
+      "title": "Revision",
+      "type": "string"
+    },
+    "scenarios": {
+      "description": "Active synthetic clause models and explicit prerequisite sets.",
+      "items": {
+        "$ref": "#/$defs/ClauseScenario"
+      },
+      "maxItems": 32,
+      "title": "Scenarios",
+      "type": "array"
+    },
+    "source_digest": {
+      "description": "Digest-pinned synthetic source snapshot.",
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Source Digest",
+      "type": "string"
+    }
+  },
+  "required": [
+    "contract_id",
+    "revision",
+    "source_digest",
+    "scenarios"
+  ],
+  "title": "ContractSnapshot",
+  "type": "object"
+}
