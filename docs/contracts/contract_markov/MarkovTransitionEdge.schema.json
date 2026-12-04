@@ -1,0 +1,40 @@
+{
+  "properties": {
+    "edge_id": {
+      "title": "Edge Id",
+      "type": "string"
+    },
+    "evidence_score": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Evidence Score"
+    },
+    "from_state": {
+      "title": "From State",
+      "type": "string"
+    },
+    "probability": {
+      "title": "Probability",
+      "type": "number"
+    },
+    "to_state": {
+      "title": "To State",
+      "type": "string"
+    }
+  },
+  "required": [
+    "from_state",
+    "to_state",
+    "probability",
+    "evidence_score",
+    "edge_id"
+  ],
+  "title": "MarkovTransitionEdge",
+  "type": "object"
+}
