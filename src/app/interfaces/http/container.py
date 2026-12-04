@@ -6,6 +6,7 @@ from typing import Awaitable, Callable
 from app.application.persistence.ports import UnitOfWorkFactory
 from app.application.ingest.http_intake import IntakeBlobStore, IntakeReceiptStore
 from app.application.messaging.durable import DurableBrokerPort
+from app.application.simulation.dashboard_service import SimulationDashboardService
 
 from .document_projection import HandleCodec
 from .settings import Settings
@@ -23,3 +24,4 @@ class Container:
     intake_broker: DurableBrokerPort | None = None
     blobs: IntakeBlobStore | None = None
     receipts: IntakeReceiptStore | None = None
+    simulation_service: SimulationDashboardService | None = None

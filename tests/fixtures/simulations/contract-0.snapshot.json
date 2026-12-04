@@ -1,0 +1,52 @@
+{
+  "contract_id": "contract-0",
+  "revision": "snapshot-1",
+  "source_digest": "ab7eb2c0c16a86791d39a8fdae884294dce5f1d8e7651391ec6094f6309f58bb",
+  "scenarios": [
+    {
+      "clause": {
+        "clause_id": "clause-0",
+        "contract_id": "contract-0",
+        "deliverable_node_id": "target-0",
+        "required_fulfillment_floor": 0.8,
+        "allocated_budget": "100",
+        "liquidated_damages_per_epoch": "1",
+        "currency": "USD",
+        "authorizes_execution": false
+      },
+      "requirements": {
+        "nodes": [
+          {
+            "node_id": "pre-0",
+            "state": "FULFILLED",
+            "mandatory": true
+          }
+        ],
+        "links": []
+      },
+      "baseline": {
+        "model_id": "m",
+        "model_revision": "v-1",
+        "transient_states": [
+          "s"
+        ],
+        "start_state": "s",
+        "edges": [
+          {
+            "from_state": "s",
+            "to_state": "FULFILLED",
+            "probability": 1.0,
+            "evidence_score": 0.8,
+            "edge_id": "e"
+          }
+        ],
+        "epoch_unit": "synthetic-epoch",
+        "basis": "synthetic"
+      },
+      "committed_cost": "0",
+      "success_value": "100",
+      "damages_enabled": false
+    }
+  ],
+  "basis": "synthetic"
+}
