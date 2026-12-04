@@ -64,19 +64,6 @@ python3 scripts/gen_readiness_contract_docs.py --check
 python3 scripts/gen_markov_docs.py --check
 python3 scripts/gen_utility_docs.py --check
 python3 scripts/gen_simulation_http_docs.py --check
-# TEMPORARY: emit the synthetic public API schema for this one contract refresh.
-# This does not write the contract or change the drift gate below.
-python3 - <<'OPENAPI_EXPORT'
-import base64, gzip, hashlib, sys
-sys.path.insert(0, 'scripts')
-from gen_openapi import render_openapi_bytes
-b = render_openapi_bytes()
-encoded = base64.b64encode(gzip.compress(b, mtime=0)).decode('ascii')
-print('OPENAPI_REFRESH_SHA256:' + hashlib.sha256(b).hexdigest())
-for index in range(0, len(encoded), 512):
-    print(f'OPENAPI_REFRESH_CHUNK:{index // 512:04d}:' + encoded[index:index + 512])
-print('OPENAPI_REFRESH_END:' + str((len(encoded) + 511) // 512))
-OPENAPI_EXPORT
 python3 scripts/gen_openapi.py --check
 # Line and branch coverage of src/app (config: [tool.coverage.*] in pyproject.toml). Report-only, no floor yet.
 # CI sets DATAMESH_REQUIRE_COVERAGE=1 so a missing coverage install fails instead of silently not measuring.
