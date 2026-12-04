@@ -60,6 +60,7 @@ python3 scripts/gen_six_type_docs.py --check
 python3 scripts/gen_domain_scaffold_docs.py --check
 python3 scripts/gen_persistence_docs.py --check
 python3 scripts/gen_readiness_contract_docs.py --check
+python3 scripts/gen_markov_docs.py --check
 python3 scripts/gen_openapi.py --check
 # Line and branch coverage of src/app (config: [tool.coverage.*] in pyproject.toml). Report-only, no floor yet.
 # CI sets DATAMESH_REQUIRE_COVERAGE=1 so a missing coverage install fails instead of silently not measuring.
