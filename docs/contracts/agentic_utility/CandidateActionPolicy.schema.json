@@ -1,0 +1,200 @@
+{
+  "$defs": {
+    "MarkovChain": {
+      "properties": {
+        "basis": {
+          "default": "synthetic",
+          "title": "Basis",
+          "type": "string"
+        },
+        "edges": {
+          "items": {
+            "$ref": "#/$defs/MarkovTransitionEdge"
+          },
+          "title": "Edges",
+          "type": "array"
+        },
+        "epoch_unit": {
+          "default": "synthetic-epoch",
+          "title": "Epoch Unit",
+          "type": "string"
+        },
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "model_revision": {
+          "title": "Model Revision",
+          "type": "string"
+        },
+        "start_state": {
+          "title": "Start State",
+          "type": "string"
+        },
+        "transient_states": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Transient States",
+          "type": "array"
+        }
+      },
+      "required": [
+        "model_id",
+        "model_revision",
+        "transient_states",
+        "start_state",
+        "edges"
+      ],
+      "title": "MarkovChain",
+      "type": "object"
+    },
+    "MarkovTransitionEdge": {
+      "properties": {
+        "edge_id": {
+          "title": "Edge Id",
+          "type": "string"
+        },
+        "evidence_score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Evidence Score"
+        },
+        "from_state": {
+          "title": "From State",
+          "type": "string"
+        },
+        "probability": {
+          "title": "Probability",
+          "type": "number"
+        },
+        "to_state": {
+          "title": "To State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from_state",
+        "to_state",
+        "probability",
+        "evidence_score",
+        "edge_id"
+      ],
+      "title": "MarkovTransitionEdge",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "action_type": {
+      "description": "Hypothetical action kind, never an executable command.",
+      "enum": [
+        "SUBSTITUTES_FOR",
+        "RESEQUENCE_WBS",
+        "EXPEDITE_PO",
+        "SYNTHETIC"
+      ],
+      "title": "Action Type",
+      "type": "string"
+    },
+    "baseline_revision": {
+      "description": "Exact baseline model revision being compared.",
+      "title": "Baseline Revision",
+      "type": "string"
+    },
+    "chain": {
+      "$ref": "#/$defs/MarkovChain",
+      "description": "Explicit counterfactual kernel; same modeled state semantics as baseline."
+    },
+    "clause_id": {
+      "description": "Opaque target clause identity.",
+      "title": "Clause Id",
+      "type": "string"
+    },
+    "currency": {
+      "description": "Explicit cost currency; must equal clause currency.",
+      "pattern": "^[A-Z]{3}$",
+      "title": "Currency",
+      "type": "string"
+    },
+    "epoch_costs": {
+      "description": "Nonnegative expected regulatory money costs at epochs 0 through horizon-1.",
+      "items": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "type": "string"
+          }
+        ]
+      },
+      "maxItems": 120,
+      "title": "Epoch Costs",
+      "type": "array"
+    },
+    "estimated_cost_delta": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+          "type": "string"
+        }
+      ],
+      "description": "Incremental money at epoch zero, in the stated currency.",
+      "title": "Estimated Cost Delta"
+    },
+    "evidence_refs": {
+      "default": [],
+      "description": "Opaque evidence sidecars required in addition to the verification assertion.",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 4096,
+      "title": "Evidence Refs",
+      "type": "array"
+    },
+    "has_verified_evidence": {
+      "description": "Synthetic verification assertion; real verifier integration is not implemented.",
+      "title": "Has Verified Evidence",
+      "type": "boolean"
+    },
+    "policy_id": {
+      "description": "Opaque candidate identity.",
+      "title": "Policy Id",
+      "type": "string"
+    },
+    "proposed_edges": {
+      "default": [],
+      "description": "Opaque proposed source edge identities; not themselves a transition kernel.",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 4096,
+      "title": "Proposed Edges",
+      "type": "array"
+    }
+  },
+  "required": [
+    "policy_id",
+    "clause_id",
+    "baseline_revision",
+    "action_type",
+    "estimated_cost_delta",
+    "currency",
+    "has_verified_evidence",
+    "chain",
+    "epoch_costs"
+  ],
+  "title": "CandidateActionPolicy",
+  "type": "object"
+}

@@ -1,0 +1,47 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "discount_factor_gamma": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0.0,
+          "maximum": 1.0,
+          "type": "number"
+        },
+        {
+          "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+          "type": "string"
+        }
+      ],
+      "default": "0.95",
+      "description": "Unitless Decimal discount factor per declared synthetic epoch.",
+      "title": "Discount Factor Gamma"
+    },
+    "max_candidate_branches": {
+      "default": 16,
+      "description": "Hard total candidate limit; never silently truncate.",
+      "maximum": 256,
+      "minimum": 1,
+      "title": "Max Candidate Branches",
+      "type": "integer"
+    },
+    "max_horizon_epochs": {
+      "default": 12,
+      "description": "Finite horizon, not eventual absorption time.",
+      "maximum": 120,
+      "minimum": 1,
+      "title": "Max Horizon Epochs",
+      "type": "integer"
+    },
+    "max_wall_clock_ms": {
+      "default": 250,
+      "description": "Cooperative whole-run wall budget; NumPy calls are not hard preemptible.",
+      "maximum": 5000,
+      "minimum": 10,
+      "title": "Max Wall Clock Ms",
+      "type": "integer"
+    }
+  },
+  "title": "SimulationBudget",
+  "type": "object"
+}
