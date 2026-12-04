@@ -49,7 +49,7 @@ if loader.errors:
     raise SystemExit("Required L-system modules failed to import:\n" + "\n".join(loader.errors))
 result = unittest.TextTestRunner(verbosity=1).run(suite)
 if not result.wasSuccessful() or result.skipped or result.expectedFailures:
-    raise SystemExit("Required L-system tests must pass without skips")
+    raise SystemExit("Required L-system tests must pass without skips or expected failures")
 print("PASS: required L-system tests executed without skips")
 LSYS_TESTS
 python3 scripts/check_release.py
