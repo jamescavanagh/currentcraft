@@ -1,3 +1,8 @@
+# Unreleased: project size fact
+
+- Capture optional evidenced, source-reported project size on Project. Existing payloads without it load as unknown, with identity and revision unchanged.
+- No inferred tier, commercial amount, source mapping, or deployment.
+
 # Unreleased: employee office and direct manager facts
 
 - Add optional evidenced office and direct-manager references to Employee. Existing identity and omitted-field replay behavior remain unchanged.
