@@ -481,6 +481,10 @@
     "name": {
       "$ref": "#/$defs/Fact_Annotated_str__StringConstraints__"
     },
+    "project_size": {
+      "$ref": "#/$defs/Fact_Annotated_str__StringConstraints__",
+      "description": "Source-reported project size label or explicit unknown; not a derived complexity tier or commercial amount."
+    },
     "record_version": {
       "default": 1,
       "minimum": 1,
