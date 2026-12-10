@@ -340,6 +340,7 @@ Project identity, separate from its source business number.
 | `evidence_ids` | `tuple[app.domain.shared.identity.EvidenceId, ...]` | no (`()`) |  |
 | `kind` | `Literal['project']` | no (`'project'`) |  |
 | `name` | `Fact[Annotated[str, StringConstraints]]` | no (`unknown()`) |  |
+| `project_size` | `Fact[Annotated[str, StringConstraints]]` | no (`unknown()`) | Source-reported project size label or explicit unknown; not a derived complexity tier or commercial amount. |
 | `baseline_window` | `Fact[TimeWindow]` | no (`unknown()`) |  |
 | `actual_window` | `Fact[TimeWindow]` | no (`unknown()`) |  |
 | `estimated_effort` | `Fact[Quantity]` | no (`unknown()`) |  |
