@@ -13,6 +13,10 @@ class Project(VersionedEntity):
     SOURCE_CLASS: ClassVar[str] = 'Project'
     kind: Literal["project"] = "project"
     name: Fact[Text] = Field(default_factory=unknown)
+    project_size: Fact[Text] = Field(
+        default_factory=unknown,
+        description="Source-reported project size label or explicit unknown; not a derived complexity tier or commercial amount.",
+    )
     baseline_window: Fact[TimeWindow] = Field(default_factory=unknown)
     actual_window: Fact[TimeWindow] = Field(default_factory=unknown)
     estimated_effort: Fact[Quantity] = Field(default_factory=unknown)
