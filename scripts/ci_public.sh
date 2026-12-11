@@ -15,6 +15,7 @@ modules = (
     "tests.test_http_e2e", "tests.test_http_api", "tests.test_http_settings",
     "tests.test_http_layering", "tests.test_http_document_projection",
     "tests.test_http_documents", "tests.test_http_intake",
+    "tests.test_http_telemetry_compatibility",
     "tests.test_intake_parser_limits", "tests.test_intake_receipts",
     "tests.test_intake_wiring",
 )
@@ -60,6 +61,7 @@ python3 scripts/gen_six_type_docs.py --check
 python3 scripts/gen_domain_scaffold_docs.py --check
 python3 scripts/gen_persistence_docs.py --check
 python3 scripts/gen_readiness_contract_docs.py --check
+python3 scripts/gen_markov_docs.py --check
 python3 scripts/gen_openapi.py --check
 # Line and branch coverage of src/app (config: [tool.coverage.*] in pyproject.toml). Report-only, no floor yet.
 # CI sets DATAMESH_REQUIRE_COVERAGE=1 so a missing coverage install fails instead of silently not measuring.

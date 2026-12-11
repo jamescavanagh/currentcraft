@@ -1,0 +1,91 @@
+{
+  "$defs": {
+    "MarkovTransitionEdge": {
+      "properties": {
+        "edge_id": {
+          "title": "Edge Id",
+          "type": "string"
+        },
+        "evidence_score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Evidence Score"
+        },
+        "from_state": {
+          "title": "From State",
+          "type": "string"
+        },
+        "probability": {
+          "title": "Probability",
+          "type": "number"
+        },
+        "to_state": {
+          "title": "To State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from_state",
+        "to_state",
+        "probability",
+        "evidence_score",
+        "edge_id"
+      ],
+      "title": "MarkovTransitionEdge",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "basis": {
+      "default": "synthetic",
+      "title": "Basis",
+      "type": "string"
+    },
+    "edges": {
+      "items": {
+        "$ref": "#/$defs/MarkovTransitionEdge"
+      },
+      "title": "Edges",
+      "type": "array"
+    },
+    "epoch_unit": {
+      "default": "synthetic-epoch",
+      "title": "Epoch Unit",
+      "type": "string"
+    },
+    "model_id": {
+      "title": "Model Id",
+      "type": "string"
+    },
+    "model_revision": {
+      "title": "Model Revision",
+      "type": "string"
+    },
+    "start_state": {
+      "title": "Start State",
+      "type": "string"
+    },
+    "transient_states": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Transient States",
+      "type": "array"
+    }
+  },
+  "required": [
+    "model_id",
+    "model_revision",
+    "transient_states",
+    "start_state",
+    "edges"
+  ],
+  "title": "MarkovChain",
+  "type": "object"
+}

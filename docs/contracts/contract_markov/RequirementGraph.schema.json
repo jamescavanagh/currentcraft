@@ -1,0 +1,97 @@
+{
+  "$defs": {
+    "DependencyType": {
+      "enum": [
+        "REQUIRES",
+        "SUPPLIED_BY",
+        "ALLOCATED_TO",
+        "PREDECESSOR_OF",
+        "SUBSTITUTES_FOR"
+      ],
+      "title": "DependencyType",
+      "type": "string"
+    },
+    "RequirementLink": {
+      "properties": {
+        "destination_id": {
+          "title": "Destination Id",
+          "type": "string"
+        },
+        "edge_id": {
+          "title": "Edge Id",
+          "type": "string"
+        },
+        "relation": {
+          "$ref": "#/$defs/DependencyType"
+        },
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "edge_id",
+        "source_id",
+        "destination_id",
+        "relation"
+      ],
+      "title": "RequirementLink",
+      "type": "object"
+    },
+    "RequirementNode": {
+      "properties": {
+        "mandatory": {
+          "default": true,
+          "title": "Mandatory",
+          "type": "boolean"
+        },
+        "node_id": {
+          "title": "Node Id",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/RequirementState"
+        }
+      },
+      "required": [
+        "node_id",
+        "state"
+      ],
+      "title": "RequirementNode",
+      "type": "object"
+    },
+    "RequirementState": {
+      "enum": [
+        "UNSTARTED",
+        "IN_PROGRESS",
+        "EVIDENCE_PENDING",
+        "FULFILLED",
+        "BLOCKED"
+      ],
+      "title": "RequirementState",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "links": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/RequirementLink"
+      },
+      "title": "Links",
+      "type": "array"
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/RequirementNode"
+      },
+      "title": "Nodes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "nodes"
+  ],
+  "title": "RequirementGraph",
+  "type": "object"
+}
