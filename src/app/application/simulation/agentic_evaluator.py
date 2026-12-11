@@ -22,9 +22,11 @@ class AgenticUtilityEvaluator:
         policies=tuple(CandidateActionPolicy.model_validate(p.model_dump(warnings=False)) for p in policies)
         if len({p.policy_id for p in policies})!=len(policies):raise ValueError('duplicate policy identity')
         if len({s.clause.clause_id for s in scenarios})!=len(scenarios):raise ValueError('duplicate clause identity')
+        # Canonical inputs must share an evaluation order under the same deadline.
+        policies=tuple(sorted(policies,key=lambda p:p.policy_id))
         deadline=start+budget.max_wall_clock_ms/1000
         data={'scenarios':TypeAdapter(tuple[ClauseScenario,...]).dump_python(tuple(sorted(scenarios,key=lambda s:s.clause.clause_id)),mode='json'),
-              'policies':[p.model_dump(mode='json') for p in sorted(policies,key=lambda p:p.policy_id)],
+              'policies':[p.model_dump(mode='json') for p in policies],
               'budget':budget.model_dump(mode='json')}
         assessment_digest=hashlib.sha256(json.dumps(data,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
         by_id={s.clause.clause_id:s for s in scenarios};scores=[];attempted=completed=0
