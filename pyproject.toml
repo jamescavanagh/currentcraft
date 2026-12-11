@@ -17,6 +17,10 @@ postgres = ["psycopg[binary]>=3.2,<4"]
 nats = ["nats-py[nkeys]>=2.9,<3"]
 api = [
     "fastapi>=0.115,<1",
+    # Temporary compatibility pin: FastAPI 0.165.1 + API 1.45.3 was green;
+    # API 1.46.0 triggered get_logger argument errors in hosted CI.
+    # Remove only after real request and Compose regression checks pass.
+    "opentelemetry-api==1.45.3",
     "uvicorn[standard]>=0.30,<1",
     "python-multipart>=0.0.18,<1",
 ]
