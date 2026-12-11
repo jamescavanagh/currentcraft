@@ -1,0 +1,60 @@
+{
+  "contract_id": "contract-0",
+  "clause_ids": [
+    "clause-0"
+  ],
+  "candidate_policies": [
+    {
+      "policy_id": "policy-0",
+      "clause_id": "clause-0",
+      "baseline_revision": "v-1",
+      "action_type": "SYNTHETIC",
+      "estimated_cost_delta": "1",
+      "currency": "USD",
+      "proposed_edges": [],
+      "has_verified_evidence": true,
+      "evidence_refs": [
+        "ev-0"
+      ],
+      "chain": {
+        "model_id": "m",
+        "model_revision": "v-1",
+        "transient_states": [
+          "s"
+        ],
+        "start_state": "s",
+        "edges": [
+          {
+            "from_state": "s",
+            "to_state": "FULFILLED",
+            "probability": 1.0,
+            "evidence_score": 0.8,
+            "edge_id": "e"
+          }
+        ],
+        "epoch_unit": "synthetic-epoch",
+        "basis": "synthetic"
+      },
+      "epoch_costs": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    }
+  ],
+  "budget": {
+    "max_horizon_epochs": 12,
+    "max_candidate_branches": 16,
+    "max_wall_clock_ms": 250,
+    "discount_factor_gamma": "0.95"
+  }
+}

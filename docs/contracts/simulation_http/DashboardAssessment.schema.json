@@ -1,0 +1,440 @@
+{
+  "$defs": {
+    "AgenticUtilityScore": {
+      "additionalProperties": false,
+      "properties": {
+        "authorizes_execution": {
+          "const": false,
+          "default": false,
+          "description": "A utility score cannot authorize an action.",
+          "title": "Authorizes Execution",
+          "type": "boolean"
+        },
+        "clause_id": {
+          "description": "Opaque clause identity.",
+          "title": "Clause Id",
+          "type": "string"
+        },
+        "contract_fulfillment_prob": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Finite-horizon modeled fulfilled probability; None means not evaluated.",
+          "title": "Contract Fulfillment Prob"
+        },
+        "expected_liquidated_damages": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Explicit scenario penalty from discounted cumulative terminal-blocked occupancy.",
+          "title": "Expected Liquidated Damages"
+        },
+        "expected_regulatory_cost": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Discounted expected epoch money, never mixed directly with probability.",
+          "title": "Expected Regulatory Cost"
+        },
+        "guardrail_passed": {
+          "description": "Prerequisites and input policies passed; not execution authority.",
+          "title": "Guardrail Passed",
+          "type": "boolean"
+        },
+        "net_agentic_utility": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Monetary success value minus costs and declared penalties; None means not ranked.",
+          "title": "Net Agentic Utility"
+        },
+        "policy_id": {
+          "description": "Opaque policy identity.",
+          "title": "Policy Id",
+          "type": "string"
+        },
+        "projection": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathFulfillmentProjection"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Full modeled probability/provenance reading, when solved."
+        },
+        "rejection_reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "unverified_evidence",
+                "budget_exceeded",
+                "prerequisites_unmet",
+                "scope_mismatch",
+                "invalid_model",
+                "compute_budget_exhausted",
+                "horizon_exhausted",
+                "below_target"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Sanitized rejection/incompletion code; no raw exception text.",
+          "title": "Rejection Reason"
+        },
+        "requires_hil_release": {
+          "const": true,
+          "default": true,
+          "description": "Separate human release is always required.",
+          "title": "Requires Hil Release",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "policy_id",
+        "clause_id",
+        "guardrail_passed"
+      ],
+      "title": "AgenticUtilityScore",
+      "type": "object"
+    },
+    "PathFulfillmentProjection": {
+      "additionalProperties": false,
+      "properties": {
+        "authorizes_execution": {
+          "const": false,
+          "default": false,
+          "description": "Simulation never authorizes execution.",
+          "title": "Authorizes Execution",
+          "type": "boolean"
+        },
+        "blocked_occupancy_by_epoch": {
+          "description": "Cumulative blocked mass after each epoch for explicit synthetic damage accounting.",
+          "items": {
+            "type": "number"
+          },
+          "title": "Blocked Occupancy By Epoch",
+          "type": "array"
+        },
+        "clause_id": {
+          "description": "Opaque clause identity, not a legal certification.",
+          "title": "Clause Id",
+          "type": "string"
+        },
+        "evidence_floor_edge_ids": {
+          "default": [],
+          "description": "All known minimum-evidence edges; not proof of a critical path or process bottleneck.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Floor Edge Ids",
+          "type": "array"
+        },
+        "expected_epochs_to_absorption": {
+          "description": "Expected eventual absorption time from the declared start state.",
+          "minimum": 0,
+          "title": "Expected Epochs To Absorption",
+          "type": "number"
+        },
+        "horizon_blocked": {
+          "description": "Mass absorbed into blocked by the finite requested horizon.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Horizon Blocked",
+          "type": "number"
+        },
+        "horizon_epochs": {
+          "description": "Actual finite rollout horizon; no silent truncation.",
+          "maximum": 120,
+          "minimum": 1,
+          "title": "Horizon Epochs",
+          "type": "integer"
+        },
+        "horizon_fulfilled": {
+          "description": "Mass absorbed into fulfilled by the finite requested horizon.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Horizon Fulfilled",
+          "type": "number"
+        },
+        "is_incomplete_search": {
+          "description": "True when finite horizon leaves unresolved mass above the declared threshold.",
+          "title": "Is Incomplete Search",
+          "type": "boolean"
+        },
+        "method": {
+          "description": "Executed numerical method, not an inferred runtime claim.",
+          "enum": [
+            "python-pivoted-solve",
+            "numpy-solve"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "min_evidence_score": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Model-wide minimum edge evidence, not transition probability or enumerated path score; None means unknown.",
+          "title": "Min Evidence Score"
+        },
+        "model_digest": {
+          "description": "Digest of the exact declared transition model and revision.",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Model Digest",
+          "type": "string"
+        },
+        "model_id": {
+          "description": "Opaque synthetic model identity.",
+          "title": "Model Id",
+          "type": "string"
+        },
+        "model_revision": {
+          "description": "Exact modeled revision.",
+          "title": "Model Revision",
+          "type": "string"
+        },
+        "modeled_state_ids": {
+          "description": "Canonical transient state vocabulary, not an asserted realized execution path.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Modeled State Ids",
+          "type": "array"
+        },
+        "prob_contract_blocked": {
+          "description": "Eventual terminal blocked probability for this model, not legal breach or exhaustive search proof.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Prob Contract Blocked",
+          "type": "number"
+        },
+        "prob_contract_fulfilled": {
+          "description": "Eventual modeled fulfilled absorption probability, not observed actual fulfillment.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Prob Contract Fulfilled",
+          "type": "number"
+        },
+        "requires_hil_release": {
+          "const": true,
+          "default": true,
+          "description": "Consequences require separate accountable human release.",
+          "title": "Requires Hil Release",
+          "type": "boolean"
+        },
+        "residual": {
+          "description": "Measured maximum linear-system residual.",
+          "minimum": 0,
+          "title": "Residual",
+          "type": "number"
+        },
+        "schema_version": {
+          "const": "contract-markov/v1",
+          "default": "contract-markov/v1",
+          "description": "Versioned evaluation boundary shared by all three PRs.",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "tolerance": {
+          "default": 1e-09,
+          "description": "Absolute stochastic and residual tolerance.",
+          "exclusiveMinimum": 0,
+          "title": "Tolerance",
+          "type": "number"
+        },
+        "unresolved_probability_mass": {
+          "description": "Mass remaining transient at the finite horizon; never reassigned to blocked.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Unresolved Probability Mass",
+          "type": "number"
+        }
+      },
+      "required": [
+        "clause_id",
+        "model_digest",
+        "model_id",
+        "model_revision",
+        "modeled_state_ids",
+        "prob_contract_fulfilled",
+        "prob_contract_blocked",
+        "expected_epochs_to_absorption",
+        "horizon_fulfilled",
+        "horizon_blocked",
+        "unresolved_probability_mass",
+        "blocked_occupancy_by_epoch",
+        "horizon_epochs",
+        "is_incomplete_search",
+        "method",
+        "residual"
+      ],
+      "title": "PathFulfillmentProjection",
+      "type": "object"
+    },
+    "UtilityReceipt": {
+      "additionalProperties": false,
+      "properties": {
+        "assessment_digest": {
+          "description": "Canonical complete scenario/policy/budget digest; measured elapsed time is excluded.",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Assessment Digest",
+          "type": "string"
+        },
+        "attempted": {
+          "description": "Count for which solver execution was attempted.",
+          "minimum": 0,
+          "title": "Attempted",
+          "type": "integer"
+        },
+        "completed": {
+          "description": "Count of solver results returned within the whole-run budget.",
+          "minimum": 0,
+          "title": "Completed",
+          "type": "integer"
+        },
+        "elapsed_ms": {
+          "description": "Measured whole-run evaluation duration, not a hard preemption guarantee.",
+          "minimum": 0,
+          "title": "Elapsed Ms",
+          "type": "number"
+        },
+        "hold_recommended": {
+          "description": "Advisory escalation/hold recommendation only; no ledger mutation.",
+          "title": "Hold Recommended",
+          "type": "boolean"
+        },
+        "incomplete": {
+          "description": "Any horizon or compute incompletion, distinct from terminal blocked outcomes.",
+          "title": "Incomplete",
+          "type": "boolean"
+        },
+        "persist_escalation": {
+          "const": false,
+          "default": false,
+          "description": "Evaluation does not persist a hold, outbox message or source mutation.",
+          "title": "Persist Escalation",
+          "type": "boolean"
+        },
+        "ranked_policy_ids": {
+          "description": "Complete passing policies only, sorted by descending monetary utility then opaque ID.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Ranked Policy Ids",
+          "type": "array"
+        },
+        "requires_hil_release": {
+          "const": true,
+          "default": true,
+          "description": "Human authority remains separate.",
+          "title": "Requires Hil Release",
+          "type": "boolean"
+        },
+        "scores": {
+          "description": "Every input policy, including incomplete/rejected candidates.",
+          "items": {
+            "$ref": "#/$defs/AgenticUtilityScore"
+          },
+          "title": "Scores",
+          "type": "array"
+        }
+      },
+      "required": [
+        "assessment_digest",
+        "scores",
+        "ranked_policy_ids",
+        "hold_recommended",
+        "incomplete",
+        "attempted",
+        "completed",
+        "elapsed_ms"
+      ],
+      "title": "UtilityReceipt",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "contract_id": {
+      "description": "Opaque contract handle.",
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "receipt": {
+      "$ref": "#/$defs/UtilityReceipt",
+      "description": "All candidate outcomes, budgets and explicit no-authority flags."
+    },
+    "snapshot_revision": {
+      "description": "Exact server snapshot revision evaluated.",
+      "title": "Snapshot Revision",
+      "type": "string"
+    },
+    "source_digest": {
+      "description": "Digest of the source snapshot, not a generated model confidence.",
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Source Digest",
+      "type": "string"
+    }
+  },
+  "required": [
+    "contract_id",
+    "snapshot_revision",
+    "source_digest",
+    "receipt"
+  ],
+  "title": "DashboardAssessment",
+  "type": "object"
+}
