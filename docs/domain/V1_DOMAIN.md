@@ -129,7 +129,11 @@ Employee in the snapshot, not a Contributor or party. Self-links and cycles are
 rejected. Missing manager facts mean unknown, not a verified root, and no link
 implies permissions or decision authority. Existing Employee IDs are unchanged.
 Old payloads that omit the new fields still load as unknown and replay without
-adding fields; explicitly supplied facts use the existing evidence rules.
+adding fields. Serialization is canonical by content: the default unknown
+(`not supplied`, no evidence) is omitted whether or not it was passed explicitly,
+so equal Employees produce the same payload, digest and capture replay. Known
+facts and unknowns with a specific `missing_reason` are always serialized and
+use the existing evidence rules.
 
 ## Readiness and authority
 

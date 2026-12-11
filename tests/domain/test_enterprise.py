@@ -137,8 +137,15 @@ class ValueContracts(unittest.TestCase):
         self.assertIsNone(restored.office_id.value)
         self.assertIsNone(restored.manager_employee_id.value)
         self.assertEqual(restored.model_dump(mode="json"), old)
-        explicit = Employee(entity_id=identity, office_id=unknown())
-        self.assertIn("office_id", explicit.model_dump(mode="json"))
+        explicit = Employee(entity_id=identity, office_id=unknown(), manager_employee_id=unknown())
+        self.assertEqual(explicit, restored)
+        self.assertEqual(explicit.model_dump(mode="json"), old)
+        self.assertEqual(explicit.model_dump_json(), restored.model_dump_json())
+        reasoned = {"value": None, "epistemic_status": "unknown", "missing_reason": "office label unmapped"}
+        kept = Employee(entity_id=identity, office_id=reasoned).model_dump(mode="json")
+        self.assertEqual(kept["office_id"]["missing_reason"], "office label unmapped")
+        self.assertNotIn("manager_employee_id", kept)
+        self.assertEqual(Employee.model_validate(kept).model_dump(mode="json"), kept)
         self.assertNotIn("office_id", Contributor.model_fields)
         self.assertNotIn("manager_employee_id", Contributor.model_fields)
 
