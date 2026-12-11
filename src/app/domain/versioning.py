@@ -1,12 +1,11 @@
 """Immutable entity capture. Persistence owns CAS history, not constructors."""
 from typing import ClassVar, Literal
 from uuid import UUID
-from pydantic import ConfigDict, Field, model_validator
-from app.domain.shared.scaffold_record import ScaffoldRecord
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app.domain.shared.identity import EvidenceId, ExternalReference
 
 
-class VersionedEntity(ScaffoldRecord):
+class VersionedEntity(BaseModel):
     """Implemented proposal, never an approved operating policy."""
     SOURCE_CLASS: ClassVar[str] = 'VersionedEntity'
     model_config = ConfigDict(frozen=True, extra="forbid", validate_default=True)
