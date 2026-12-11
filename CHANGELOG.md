@@ -1,7 +1,7 @@
-# Unreleased: canonical Employee placement payloads
+# Unreleased: project size fact
 
-- Fix PR #59 follow-up: `office_id` and `manager_employee_id` were omitted by construction history (`model_fields_set`), so an Employee built with an explicit default unknown serialized differently from an equal one, changed the snapshot digest and raised a false entity `VersionConflict` on replay. The default unknown is now omitted by value; reasoned unknowns and known facts are always kept.
-- Legacy payloads are byte-stable. No schema, contract, authority, migration or deployment change.
+- Capture optional evidenced, source-reported project size on Project. Existing payloads without it load as unknown, with identity and revision unchanged.
+- No inferred tier, commercial amount, source mapping, or deployment.
 
 # Unreleased: employee office and direct manager facts
 

@@ -3562,6 +3562,10 @@
         "name": {
           "$ref": "#/$defs/app__domain__shared__facts__Fact_Annotated_str__StringConstraints____1"
         },
+        "project_size": {
+          "$ref": "#/$defs/app__domain__shared__facts__Fact_Annotated_str__StringConstraints____1",
+          "description": "Source-reported project size label or explicit unknown; not a derived complexity tier or commercial amount."
+        },
         "record_version": {
           "default": 1,
           "minimum": 1,
