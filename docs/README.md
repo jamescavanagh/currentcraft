@@ -47,6 +47,10 @@ Open this folder as an Obsidian vault (or a folder inside one). Diagrams are `me
 | [P4 integration plan](architecture/P4_INTEGRATION.md) | `app.application.p4`, persistence, messaging | planned only: transaction boundaries, delivery and recovery |
 | [Drawing and document lifecycle](domain/DOCUMENT_LIFECYCLE.md) | `app.domain.document` | corrected accepted requirements for 0.11.0; implementation pending |
 | [Drawing controlled release](domain/DRAWING_CONTROLLED_RELEASE.md) | separate Drawing aggregate | accepted option 2; proposed described fields; not implemented |
+| [Contract-path evaluation](pipelines/CONTRACT_MARKOV.md) | `app.domain.contract`, `app.application.simulation.markov_evaluator` | implementation candidate; synthetic assessment, never execution authority |
+| [Bounded utility runtime](pipelines/AGENTIC_UTILITY.md) | `app.application.simulation.agentic_evaluator`, `app.infrastructure.simulation` | implementation candidate; cooperative wall budget; durable staging deferred |
+| [Public source sanitizer](architecture/PUBLIC_SOURCE_SANITIZER.md) | `app.application.p4.sanitizer` | generic implementation with synthetic conformance tests; no source adapter or live wiring |
+| [Staging authorization runbook](data-governance/STAGING_AUTHORIZATION_RUNBOOK.md) | staging deployment gate and incident handoffs | proposed; acceptance criteria, not deployment evidence |
 | [Evaluation harness](architecture/EVALUATION.md) | `app.application.evaluation` | contracts and metrics 0.11.0; benchmark runner not implemented |
 | [Release ladder](domain/RELEASE_LADDER.md) | `app.application.ladder` | contracts and transition table 0.13.0; authority verification and persistence not implemented |
 | [Challenge and appeal route](architecture/CHALLENGE_APPEAL.md) | agency review and release consequences | proposed 0.15.0 design only; identity, authority and canonical decision integration remain open |
@@ -76,6 +80,8 @@ Open this folder as an Obsidian vault (or a folder inside one). Diagrams are `me
 - [Domain scaffold](contracts/DOMAIN_SCAFFOLD.md)
 - [Gauge contracts](contracts/GAUGE_CONTRACTS.md)
 - [Simulation contracts](contracts/SIMULATION_CONTRACTS.md)
+- [Contract Markov contracts](contracts/contract_markov/): `contract-markov/v1` projection schemas
+- [Agentic utility contracts](contracts/agentic_utility/): utility score and receipt schemas
 - [OpenAPI contract](contracts/OPENAPI.json): document API including intake/status and privacy-safe read routes
 
 ## How the slices connect
