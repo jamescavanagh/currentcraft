@@ -1,0 +1,35 @@
+{
+  "$defs": {
+    "RequirementState": {
+      "enum": [
+        "UNSTARTED",
+        "IN_PROGRESS",
+        "EVIDENCE_PENDING",
+        "FULFILLED",
+        "BLOCKED"
+      ],
+      "title": "RequirementState",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "mandatory": {
+      "default": true,
+      "title": "Mandatory",
+      "type": "boolean"
+    },
+    "node_id": {
+      "title": "Node Id",
+      "type": "string"
+    },
+    "state": {
+      "$ref": "#/$defs/RequirementState"
+    }
+  },
+  "required": [
+    "node_id",
+    "state"
+  ],
+  "title": "RequirementNode",
+  "type": "object"
+}

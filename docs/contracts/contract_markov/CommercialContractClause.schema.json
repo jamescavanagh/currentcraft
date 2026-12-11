@@ -1,0 +1,64 @@
+{
+  "properties": {
+    "allocated_budget": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+          "type": "string"
+        }
+      ],
+      "title": "Allocated Budget"
+    },
+    "authorizes_execution": {
+      "default": false,
+      "title": "Authorizes Execution",
+      "type": "boolean"
+    },
+    "clause_id": {
+      "title": "Clause Id",
+      "type": "string"
+    },
+    "contract_id": {
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "currency": {
+      "default": "USD",
+      "title": "Currency",
+      "type": "string"
+    },
+    "deliverable_node_id": {
+      "title": "Deliverable Node Id",
+      "type": "string"
+    },
+    "liquidated_damages_per_epoch": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+          "type": "string"
+        }
+      ],
+      "title": "Liquidated Damages Per Epoch"
+    },
+    "required_fulfillment_floor": {
+      "title": "Required Fulfillment Floor",
+      "type": "number"
+    }
+  },
+  "required": [
+    "clause_id",
+    "contract_id",
+    "deliverable_node_id",
+    "required_fulfillment_floor",
+    "allocated_budget",
+    "liquidated_damages_per_epoch"
+  ],
+  "title": "CommercialContractClause",
+  "type": "object"
+}

@@ -1,0 +1,40 @@
+{
+  "$defs": {
+    "DependencyType": {
+      "enum": [
+        "REQUIRES",
+        "SUPPLIED_BY",
+        "ALLOCATED_TO",
+        "PREDECESSOR_OF",
+        "SUBSTITUTES_FOR"
+      ],
+      "title": "DependencyType",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "destination_id": {
+      "title": "Destination Id",
+      "type": "string"
+    },
+    "edge_id": {
+      "title": "Edge Id",
+      "type": "string"
+    },
+    "relation": {
+      "$ref": "#/$defs/DependencyType"
+    },
+    "source_id": {
+      "title": "Source Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "edge_id",
+    "source_id",
+    "destination_id",
+    "relation"
+  ],
+  "title": "RequirementLink",
+  "type": "object"
+}
