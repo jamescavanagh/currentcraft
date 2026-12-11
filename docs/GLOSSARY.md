@@ -34,7 +34,7 @@ Several words carry two meanings in this repository. Each meaning gets its own q
 | **embedding gauge** | The arbitrary choice of local frame at a node, inside the gauge slice only. A value that changes with it is bookkeeping. | [Gauge pipeline](pipelines/GAUGE_PIPELINE.md) |
 | **invariant reading** | A gauge-slice value that survives the invariance battery: link, holonomy, charge, handedness break, loop winding, node gauges. | [Invariance matrix](INVARIANCE_MATRIX.md) |
 
-The two senses are both kept. The rule:
+The two senses are both kept. The coordinator accepted this rule on 2026-12-11:
 
 - A bare "gauge" means **read-only gauge**. This is the default everywhere.
 - **Embedding gauge** is used only inside the gauge slice. Names there such as "gauge choice", "gauge-dependent" and `gauge_dependent_max_change` carry this sense and are not renamed.

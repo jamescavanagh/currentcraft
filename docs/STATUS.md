@@ -16,6 +16,8 @@ Each page keeps its own status line as the source. This page maps those free-tex
 
 ## The six status words
 
+The coordinator accepted these six words on 2026-12-11. That accepts the vocabulary. It does not accept any page, or the word this page assigns to it.
+
 | Word | Means |
 | --- | --- |
 | `implemented` | Code and tests exist on the default branch for the whole page scope. |
