@@ -1,3 +1,8 @@
+# Unreleased: per-module coverage floors
+
+- Add `scripts/check_module_coverage.py`, run by `ci_public.sh` after `coverage json`. It fails CI when a listed module drops below its line floor or is missing from the report.
+- Floors cover the 2026-12-10 slices (sanitizer, contract Markov, utility evaluator, NumPy solver, snapshot store, Project and Employee entities) at 95% line coverage. Branch floors stay report-only until CI records a coverage.py branch baseline. No global `fail_under`.
+
 # Unreleased: project size fact
 
 - Capture optional evidenced, source-reported project size on Project. Existing payloads without it load as unknown, with identity and revision unchanged.

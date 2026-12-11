@@ -41,4 +41,20 @@ branch = true
 [tool.coverage.report]
 precision = 1
 skip_empty = true
-# Report-only baseline: no fail_under until the coordinator sets a floor.
+# No global fail_under. Per-module floors for the 2026-12-10 slices are set below
+# (coordinator decision, 2026-12-10) and enforced by scripts/check_module_coverage.py.
+
+[tool.currentcraft.coverage.module_floors]
+# Line floors gate CI; each sits at or below the local line measurement on 2026-12-10
+# (stdlib trace, pinned main + #68 tests) with margin for coverage.py statement counting.
+# Branch floors are report-only (omitted) until CI records a coverage.py branch baseline.
+"src/app/application/p4/sanitizer.py" = { line = 95 }  # measured 99.6%
+"src/app/application/simulation/agentic_evaluator.py" = { line = 95 }  # measured 100%
+"src/app/application/simulation/markov_evaluator.py" = { line = 95 }  # measured 99.2%
+"src/app/application/simulation/utility_contracts.py" = { line = 95 }  # measured 99.1%
+"src/app/infrastructure/simulation/numpy_markov_solver.py" = { line = 95 }  # measured 100%
+"src/app/infrastructure/simulation/snapshot_store.py" = { line = 95 }  # measured 100%
+"src/app/domain/contract/requirements.py" = { line = 95 }  # measured 100%
+"src/app/domain/contract/markov_path.py" = { line = 95 }  # measured 100%
+"src/app/domain/project/project_entity.py" = { line = 95 }  # measured 100%
+"src/app/domain/employee/employee_entity.py" = { line = 95 }  # measured 100%
