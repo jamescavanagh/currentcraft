@@ -93,7 +93,7 @@ side effects or transitions are inferred from record construction.
 | Stakeholder / relationship | party, typed project or subsystem context, role | typed endpoints and subsystem/project consistency; no approval rights | S6 D04; contract/decision branches blocked |
 | Consultant / engagement | individual/firm Party, typed context, role and approval-claim IDs | claims link existing AuthorityRef, evidence and executor; none is a grant | S6 D05; delegation/grant policy unresolved |
 | ManufacturerRep / relationship | parties, territory Fact, DateBounds, contact Party IDs, optional project Fact | known bounds ordered; contacts typed; no inferred vendor/labor/approval status | S6 D08; encoding proposed |
-| Project / entity | evidenced name, external refs, and optional source-reported project size | missing size stays unknown; no inferred tier or commercial amount | S1 |
+| Project / entity | evidenced name, external refs, and optional source-reported project size | missing size stays unknown and the default unknown is omitted from payloads so legacy records replay unchanged; no inferred tier or commercial amount | S1 |
 | Phase / entity | project and evidenced name | lifecycle phase only; stage mapping is explicit application data | S1,S4 |
 | WBS / entity | project and evidenced code | no inferred nesting/task hierarchy | S1 |
 | Subsystem / entity | project and evidenced name | no extra hierarchy imposed | S1 |

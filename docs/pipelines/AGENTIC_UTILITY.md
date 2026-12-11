@@ -1,6 +1,6 @@
 ---
 title: Bounded synthetic utility runtime
-version: 0.1.1
+version: 0.1.2
 status: implementation candidate; live transactional staging deferred
 ---
 # PR 2: NumPy solver, bounded utility, escalation proposals
@@ -68,3 +68,12 @@ The existing event envelope has no simulation review-request kind. Existing gate
 and hil.label kinds must not be repurposed. Durable staging stays disabled pending an
 explicit event-type decision, target review record, source-version locking contract,
 real authority verifier and transaction tests. No existing event IDs were changed.
+
+## Revision 3: deterministic order under a shared deadline
+
+Candidates are evaluated in canonical `policy_id` order, the same order the assessment
+digest hashes. Before this, two calls with the same digest could rank different
+candidates when the shared wall budget ran out part-way, because evaluation followed
+the caller's order. Reordering scenarios or policies now changes neither the digest
+nor the scores. The budget is still cooperative, not hard real-time.
+

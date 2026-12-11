@@ -1,7 +1,40 @@
+# Unreleased: per-module coverage floors
+
+- Add `scripts/check_module_coverage.py`, run by `ci_public.sh` after `coverage json`. It fails CI when a listed module drops below its line floor or is missing from the report.
+- Floors cover the 2026-12-10 slices (sanitizer, contract Markov, utility evaluator, NumPy solver, snapshot store, Project and Employee entities) at 95% line coverage. Branch floors stay report-only until CI records a coverage.py branch baseline. No global `fail_under`.
+
 # Unreleased: project size fact
 
 - Capture optional evidenced, source-reported project size on Project. Existing payloads without it load as unknown, with identity and revision unchanged.
+- Serialization is canonical by content: the default unknown (`not supplied`, no evidence) is omitted, so legacy Project payloads replay without a false entity `VersionConflict`. Known sizes and unknowns with a specific `missing_reason` are always persisted; changing a size still requires the next immutable revision.
 - No inferred tier, commercial amount, source mapping, or deployment.
+
+# Unreleased: canonical Employee placement payloads
+
+- Fix the #59 follow-up: `office_id` and `manager_employee_id` were omitted by construction history (`model_fields_set`), so an Employee built with an explicit default unknown serialized differently from an equal one and raised a false entity `VersionConflict` on replay. The default unknown is now omitted by value; reasoned unknowns and known facts are kept.
+- Legacy payloads are byte-stable. No schema, contract, authority, migration or deployment change.
+
+# Unreleased: agentic utility evaluator and bounded NumPy runtime
+
+- Add Decimal monetary utility with explicit epoch costs and discount, evidence/budget/prerequisite guardrails, consistent receipts, an infrastructure-only NumPy solver and a bounded SHA-256-pinned read-only snapshot provider. See docs/pipelines/AGENTIC_UTILITY.md.
+- Candidates are evaluated in canonical policy order, the same order the assessment digest hashes, so reordering inputs cannot change which candidate completes under a shared deadline.
+- The wall budget is cooperative: a late NumPy result is discarded, but an in-flight call is not interrupted.
+- Not implemented: durable hold/outbox staging, a real evidence/authority verifier, source-version locking, HTTP routes. Scores never authorize execution.
+
+# Unreleased: contract graph and absorbing Markov fulfillment
+
+- Add a pure domain requirement graph (typed links, AND prerequisites), declared synthetic Markov models, versioned `PathFulfillmentProjection` (`contract-markov/v1`) and a pure-Python reference solver. See docs/pipelines/CONTRACT_MARKOV.md.
+- Evidence scores never scale transition probabilities; finite-horizon unresolved mass stays separate from BLOCKED; nonabsorbing or singular models raise typed errors.
+- Synthetic assessment only; not legal fulfillment, breach proof or execution authority.
+
+# Unreleased: allowlist PublicSourceSanitizer
+
+- Add the generic raw-to-public field selection step from SOURCE_ADAPTER_BOUNDARY.md: allowlist-only rows, exact Decimal amounts, explicit time semantics, controlled failure codes and an all-or-nothing batch with a canonical content digest. See docs/architecture/PUBLIC_SOURCE_SANITIZER.md.
+- Not a secret detector; private rule review is the control. No source adapter, source-version envelope or live wiring.
+
+# Unreleased: staging authorization runbook
+
+- Add the proposed staging deployment gate and incident-ownership handoffs in docs/data-governance/STAGING_AUTHORIZATION_RUNBOOK.md. Docs only: no Entra integration, middleware, audit storage or real-data access.
 
 # Unreleased: employee office and direct manager facts
 
