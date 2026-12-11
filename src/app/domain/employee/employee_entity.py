@@ -15,10 +15,22 @@ class Employee(Resource):
     manager_employee_id: Fact[EmployeeId] = Field(default_factory=unknown, description="Direct reporting manager's Employee ID; does not grant authority.")
 
     @model_serializer(mode="wrap")
-    def preserve_legacy_omissions(self, handler):
+    def omit_default_placement(self, handler):
         payload = handler(self)
-        # Preserve historical payload equality on same-version replays.
-        for name in ("office_id", "manager_employee_id"):
-            if name not in self.model_fields_set:
+        # Canonical by content, not construction history: a default unknown is omitted
+        # whether it was passed explicitly or not, so equal Employees serialize, digest
+        # and replay identically and pre-placement payloads stay byte-stable.
+        for name in _PLACEMENT_FIELDS:
+            if _is_default_unknown(getattr(self, name)):
                 payload.pop(name, None)
         return payload
+
+
+_PLACEMENT_FIELDS = ("office_id", "manager_employee_id")
+_DEFAULT_UNKNOWN = unknown()
+
+
+def _is_default_unknown(value: Fact) -> bool:
+    """True only for the unreasoned default; reasoned unknowns and known facts are kept."""
+    return (value.value is None and value.epistemic_status == _DEFAULT_UNKNOWN["epistemic_status"]
+            and value.missing_reason == _DEFAULT_UNKNOWN["missing_reason"] and not value.evidence_ids)
