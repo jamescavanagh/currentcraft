@@ -95,7 +95,20 @@ The two senses are both kept. The coordinator accepted this rule on 2026-12-11:
 | --- | --- | --- |
 | **embedding_geometry** | The result kind of every plate, gauge and probe output. Geometry of embedded records, not process meaning and not a forecast. | [Claims and limits](CLAIMS_AND_LIMITS.md) |
 
+## Run kinds
+
+Proposed vocabulary. A bare "run" does not say which kind it is.
+
+| Term | Meaning | Defined in |
+| --- | --- | --- |
+| **exploratory run** | A run whose pass criteria, profile or configuration were chosen or changed after results were visible. It may suggest a candidate. It supports no held-out or validation claim. | [Evaluation](architecture/EVALUATION.md) |
+| **confirmatory run** | A run whose pass criteria and configuration were frozen before the run, on cases that were not used to choose them. The evaluation envelope records the freeze as `criteria_frozen_before_run`. | [Evaluation](architecture/EVALUATION.md) |
+
+- A run that is not recorded as confirmatory is exploratory.
+- A confirmatory run is still a measurement. It never confirms a relation, promotes a candidate or releases work.
+
 ## Not claimed
 
 - No term here assigns process meaning to a geometric reading.
 - Research terms are vocabulary, not implemented behaviour.
+- No contract labels a run exploratory or confirmatory. The Evaluation page lists a field for whether criteria were frozen before the run, and none for whether the cases were held out.
