@@ -64,7 +64,7 @@ python3 scripts/gen_readiness_contract_docs.py --check
 python3 scripts/gen_markov_docs.py --check
 python3 scripts/gen_utility_docs.py --check
 python3 scripts/gen_openapi.py --check
-# Line and branch coverage of src/app (config: [tool.coverage.*] in pyproject.toml). Report-only, no floor yet.
+# Line and branch coverage of src/app (config: [tool.coverage.*] in pyproject.toml). Per-module floors: [tool.currentcraft.coverage.module_floors].
 # CI sets DATAMESH_REQUIRE_COVERAGE=1 so a missing coverage install fails instead of silently not measuring.
 if python3 -c "import coverage" 2>/dev/null; then
   python3 -m coverage erase
@@ -72,6 +72,7 @@ if python3 -c "import coverage" 2>/dev/null; then
   python3 -m coverage report
   python3 -m coverage xml -q -o coverage.xml
   python3 -m coverage json -q -o coverage.json
+  python3 scripts/check_module_coverage.py coverage.json
 elif [ "${DATAMESH_REQUIRE_COVERAGE:-0}" = "1" ]; then
   echo "coverage is required (DATAMESH_REQUIRE_COVERAGE=1) but not installed" >&2
   exit 1
