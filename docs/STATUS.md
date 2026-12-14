@@ -9,6 +9,7 @@ tags: [currentcraft, status, index]
 
 > [!warning] Status: proposed draft
 > Drafted from a read of the repository at commit `c830be0`. Nothing here was executed. Review before merging.
+> Three rows for pages merged in pull request 74 were added on 2026-12-14. No other page was read again.
 
 Package version: **0.10.0, alpha release candidate, not released.** This page is version 1 of the documentation set. It is not a 1.0.0 release claim.
 
@@ -55,16 +56,19 @@ The coordinator accepted these six words on 2026-12-11. That accepts the vocabul
 | `candidate` | [CONTRACT_MARKOV](pipelines/CONTRACT_MARKOV.md) | implementation candidate; not release accepted |
 | `candidate` | [AGENTIC_UTILITY](pipelines/AGENTIC_UTILITY.md) | implementation candidate; live transactional staging deferred |
 | `candidate` | [GRAPH_SOURCE_CHECK](architecture/GRAPH_SOURCE_CHECK.md) | implementation candidate; private graph acceptance not run |
+| `candidate` | [SHARED_STATE](architecture/SHARED_STATE.md) | candidate |
 | `candidate` | [OPERAND_COMPRESSION](pipelines/OPERAND_COMPRESSION.md) | candidate implementation, unreleased |
 | `candidate` | [SIX_DOMAIN_TYPES](domain/SIX_DOMAIN_TYPES.md) | candidate implementation, unreleased |
 | `candidate` | [P4_DESIGN_CONTRACTS](domain/P4_DESIGN_CONTRACTS.md) | reviewable domain-contract implementation; no orchestration, operating grant or production publication |
 | `candidate` | [SIX_DOMAIN_TYPES](changes/SIX_DOMAIN_TYPES.md) | implementation candidate, acceptance pending |
 | `candidate` | [SIX_DOMAIN_REBUILD](changes/SIX_DOMAIN_REBUILD.md) | unreleased, acceptance pending |
+| `candidate` | [SHARED_STATE](changes/SHARED_STATE.md) | candidate implementation, acceptance pending |
 | `candidate` | [saddle_recovery](changes/saddle_recovery.md) | implementation-candidate |
 | `candidate` | [FEATURE_GRAPH_EXACT_COUNT_FIXTURE](changes/FEATURE_GRAPH_EXACT_COUNT_FIXTURE.md) | test-only design; implementation and CI evidence tracked in the pull request |
 | `proposed` | [DOMAIN_DEPENDENCY_GRAPH](domain/DOMAIN_DEPENDENCY_GRAPH.md) | proposed |
 | `proposed` | [FRAMEWORK_PROFILES](domain/FRAMEWORK_PROFILES.md) | proposed |
 | `proposed` | [REFINEMENT_PORT_HARMONIZATION](domain/REFINEMENT_PORT_HARMONIZATION.md) | proposed |
+| `proposed` | [FAILURE_SEMANTICS](architecture/FAILURE_SEMANTICS.md) | proposed |
 | `proposed` | [STAGING_AUTHORIZATION_RUNBOOK](data-governance/STAGING_AUTHORIZATION_RUNBOOK.md) | proposed |
 | `proposed` | [DOMAIN_SCAFFOLD](domain/DOMAIN_SCAFFOLD.md) | unreviewed-scaffold |
 | `proposed` | [P0_P3_CAPTURE](domain/P0_P3_CAPTURE.md) | capture-proposal |
