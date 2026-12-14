@@ -9,6 +9,7 @@ tags: [currentcraft, glossary, vocabulary]
 
 > [!warning] Status: proposed draft
 > Drafted from a read of the repository at commit `c830be0`. Nothing here was executed. Review before merging.
+> The failure safeguards section was added on 2026-12-14, after pull request 74 merged.
 
 Several words carry two meanings in this repository. Each meaning gets its own qualified term here. Use the qualified term in prose; a bare `port`, `contract`, `phase` or `storage` is ambiguous. For `gauge`, see the rule under [Gauge](#gauge).
 
@@ -104,11 +105,23 @@ Proposed vocabulary. A bare "run" does not say which kind it is.
 | **exploratory run** | A run whose pass criteria, profile or configuration were chosen or changed after results were visible. It may suggest a candidate. It supports no held-out or validation claim. | [Evaluation](architecture/EVALUATION.md) |
 | **confirmatory run** | A run whose pass criteria and configuration were frozen before the run, on cases that were not used to choose them. The evaluation envelope records the freeze as `criteria_frozen_before_run`. | [Evaluation](architecture/EVALUATION.md) |
 
-- A run that is not recorded as confirmatory is exploratory.
 - A confirmatory run is still a measurement. It never confirms a relation, promotes a candidate or releases work.
+
+## Failure safeguards
+
+Proposed vocabulary. These five terms name behaviour under retry, crash and concurrent writers. They are not symmetry terms: "invariant" elsewhere in this glossary means a reading that survives a transformation.
+
+| Term | Meaning | Defined in |
+| --- | --- | --- |
+| **atomicity** | A change is applied whole or not at all. It holds inside one store only. No transaction spans the shared-state file and the database, or PostgreSQL and the broker. | [Shared state](architecture/SHARED_STATE.md) |
+| **optimistic concurrency** | A writer states the revision it read. The write is refused as stale if the revision has moved since. No lock is held while the writer works. | [Shared state](architecture/SHARED_STATE.md) |
+| **backpressure** | Refusing new work at a stated bound, with an explicit reason, so that waiting work cannot grow without limit. A refusal is not a decision about the work. | [Failure semantics](architecture/FAILURE_SEMANTICS.md) |
+| **immutability** | A value is not changed after it is made; a change makes a new value. Application contracts block attribute assignment only. A nested mapping inside one can still be changed. | [Failure semantics](architecture/FAILURE_SEMANTICS.md) |
+| **structured concurrency** | Work started inside a scope finishes or is refused before the scope ends, and the scope reports what happened to each piece. It is not preemptive cancellation. | [Shared state](architecture/SHARED_STATE.md) |
 
 ## Not claimed
 
 - No term here assigns process meaning to a geometric reading.
 - Research terms are vocabulary, not implemented behaviour.
 - No contract labels a run exploratory or confirmatory. The Evaluation page lists a field for whether criteria were frozen before the run, and none for whether the cases were held out.
+- The failure safeguard terms are implemented in the shared-state slice only. Existing slices were not changed to meet them.
