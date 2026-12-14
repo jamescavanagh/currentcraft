@@ -10,13 +10,15 @@ tags: [currentcraft, invariance, determinism, tests]
 > [!warning] Status: proposed draft
 > Drafted from a read of the repository at commit `c830be0`. Nothing here was executed. Review before merging.
 
-Each row is one claim and the test that enforces it. 82 claims were read: 72 unit tested, 3 runtime checked, 7 with no enforcing test. All fixtures are synthetic. The tests were read, not run.
+Each row is one claim and the test that enforces it. 82 claims were read: 74 unit tested, 3 runtime checked, 5 with no enforcing test. All fixtures are synthetic. The tests were read, not run.
 
-Every row was then checked a second time against the test code at `c830be0`: 59 matched as written, 16 were reworded to say only what the named test asserts, and the same 7 have no enforcing test. The gauge battery rows rest on one test that asserts the battery's overall pass flag and inspects the frame-rotation check; the other transforms are not asserted one by one.
+Every row was checked a second time against the test code at `c830be0`: 59 matched as written, 16 were reworded to say only what the named test asserts, and 7 had no enforcing test. The gauge battery rows rest on one test that asserts the battery's overall pass flag and inspects the frame-rotation check; the other transforms are not asserted one by one.
+
+On 2026-12-14, after pull requests 72 and 73 merged, two of those 7 rows were rewritten to say what the two merged test modules assert: the pseudonym salt row and the L-system order row. Both were written from a read of the merged tests. No other row was read again.
 
 ## No enforcing test found
 
-Four rows are limits the docs admit. The salt and production-order rows are properties the docs do not claim; they are listed because the design intent depends on them.
+Four rows are limits the docs admit. The operand compression row is a boundary with no behaviour test.
 
 | Slice | Claim | Note |
 | --- | --- | --- |
@@ -24,16 +26,14 @@ Four rows are limits the docs admit. The salt and production-order rows are prop
 | gauge | Holonomy loops enclosing more than pi curvature are ambiguous. | Construction limit; no test found. |
 | gauge | Director recovery is weak and uniform textures can show spurious defects. | Docs provide rates but no regression test for those rates. |
 | geodesic probe | Shortest-path tree breaks equal-length ties by stable node-ID rank. | No equal-length tie test found. |
-| L-system | L-system production order does not change derivation. | No test reverses productions or compares sibling order; only GrowthCount input order is tested. |
-| ingest/tensorizer | Changing the pseudonym salt leaves ingestion results invariant. | The existing test shows only that tokens change with the salt. A salt and replicate test is drafted in pull request 72 and is not merged. |
 | operand compression | Numerical compression cannot create domain meaning or authority. | No compression behavior test beyond contract boundary. |
 
 ## Tests to add first
 
-1. **Salt and replicate.** Drafted in pull request 72; not merged. Run the same records through two salts and two seeds. Say what is expected to change (pseudonym tokens) and what is not (stable join keys, cluster membership).
-2. **L-system order.** Reverse production definitions and sibling order. Require an equal derivation, or document the order dependence and pin it.
-3. **Identifier leakage.** Put an identifier only in ID fields, then in title or text. Assert that embeddings change only in the second case.
-4. **Distance ties.** Add an equal-distance fixture for the gauge and geodesic slices.
+1. **Salt and replicate.** Done in pull request 72: `tests/test_salt_replication.py`. It covers the pseudonym salt in ingestion and the tensorizer. Run salts used elsewhere are not covered.
+2. **L-system order.** Done in pull request 73: `tests/test_lsys_order.py`. It pins the order dependence. It does not make reordered profiles equal.
+3. **Identifier leakage.** Put an identifier only in ID fields, then in title or text. Assert that embeddings change only in the second case. Not started.
+4. **Distance ties.** Add an equal-distance fixture for the gauge and geodesic slices. Not started.
 
 ## Gauge
 
@@ -137,7 +137,7 @@ Four rows are limits the docs admit. The salt and production-order rows are prop
 | production/count order | L-system growth is deterministic and independent of GrowthCount order. | [test_lsys_grammar.py](../tests/test_lsys_grammar.py) `Growth.test_growth_is_deterministic_and_order_independent` | unit-test | objects exactly equal |
 | identity/digest propagation | L-system growth carries the profile digest and marks every node Possible. | [test_lsys_grammar.py](../tests/test_lsys_grammar.py) `Growth.test_every_node_is_possible_and_carries_the_digest` | unit-test | all rung possible; node ID prefix exact |
 | resource identity exclusion | Resources are rejected in every grammar position and spelling variant. | [test_lsys_resource_symbols.py](../tests/test_lsys_resource_symbols.py) `ResourceSymbolAcceptance.test_grammar_loader_rejects_resource_symbols` | unit-test | all reject fixtures; regex resource symbol rejected |
-| sibling/production order | L-system production order does not change derivation. | none found | stated-only | not pinned |
+| sibling/production order | Listing order is content: reordering productions or siblings changes the profile digest and the derivation id. The grown tree, keyed by growth path, does not depend on production list order. Sibling position is part of the growth path. | [test_lsys_order.py](../tests/test_lsys_order.py) `ProductionListOrder`, `SharedPredecessorOrder`, `SiblingOrder` | unit-test | digests and derivation ids differ; tree and unexpanded rewrites exactly equal under production reorder |
 
 ## Ingest/tensorizer
 
@@ -152,7 +152,7 @@ Four rows are limits the docs admit. The salt and production-order rows are prop
 | replay determinism | XLSX re-ingestion is idempotent. | [test_xlsx_workbook.py](../tests/test_xlsx_workbook.py) `XlsxWorkbook.test_reingest_is_idempotent` | unit-test | all IDs/digests exact; ring unchanged |
 | cross-version digest stability | Reference bundles are byte-deterministic with a golden digest. | [test_reference_hydration_acceptance.py](../tests/test_reference_hydration_acceptance.py) `ExtractionAcceptance.test_bundle_is_deterministic_and_matches_golden_digest` | unit-test | JSON exact; golden SHA256 exact |
 | opaque identity formula | Reference node IDs are derived from handle, source hash, spans and ordinal. | [test_reference_hydration_acceptance.py](../tests/test_reference_hydration_acceptance.py) `ClosedAcceptanceCriteria.test_reference_node_identity_algorithm_is_unchanged` | unit-test | sha prefix exact 32 hex |
-| pseudonym salt invariance | Changing the pseudonym salt leaves ingestion results invariant. | none found | stated-only | not pinned; test drafted in pull request 72 |
+| pseudonym salt invariance | Changing the pseudonym salt changes resource tokens and object digests only. Object ids, content, which resources share a token, tensors and the projection digest are unchanged. Replicates of one salt are identical. | [test_salt_replication.py](../tests/test_salt_replication.py) `SaltAndReplicate` | unit-test | exact equality; arrays array_equal |
 
 ## HTTP handles
 
