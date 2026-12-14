@@ -49,3 +49,15 @@ items below are deferred, with no new date, owner assignment or 0.11.0 promise.
 | H8 | Whether existence should require `evidence_ref`, or keep asserted capabilities with `evidenced = 0` (current). | James |
 | H9 | Run HFGT on real records: needs the B2 process mapping and B5 event history; synthetic fixtures prove the translation only. | James, process SME |
 | H10 | Deprecations: remove the `_Frozen` re-export and decide when the v1 `lambda_min_abs` alias goes. | James |
+
+## Deferred agent integration backlog (no release target)
+
+- **Externalized, versioned prompts.** Before introducing a runtime LLM call,
+  define a prompt-loading contract separate from application code. Load only an
+  explicitly pinned, reviewed revision; fail closed if it is missing or does not
+  match its digest rather than falling back to `latest`. Record an opaque prompt
+  revision reference, its digest, and the model/version in run provenance without
+  logging prompt text or enterprise inputs. Roll back by selecting a previously
+  approved revision. Keep enterprise-specific prompts and context in private
+  server-side REF; public contracts and tests use synthetic fixtures only. This
+  item does not introduce a model runtime or change gate authority.
