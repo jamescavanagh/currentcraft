@@ -62,6 +62,9 @@ Open this folder as an Obsidian vault (or a folder inside one). Diagrams are `me
 | [Ingestion](architecture/INGESTION.md) | `app.application.ingest`, `app.infrastructure.ingest` | implemented 0.8.0; hashing features, not an embedding model |
 | [JetStream broker adapter](architecture/JETSTREAM.md) | `app.application.messaging.durable`, `app.infrastructure.messaging.jetstream`, `app.application.ingest.durable` | implemented 0.9.3; server integration gated |
 | [Persistence](architecture/PERSISTENCE.md) | `app.application.persistence`, `app.infrastructure.persistence` | implemented 0.9.2; PostgreSQL 18 SQL, proven only by the postgres-18 CI job |
+| [Shared state](architecture/SHARED_STATE.md) | `app.application.shared_state`, `app.infrastructure.shared_state` | implementation candidate; eight safeguards, JSON file store, backup on the persistence ports; synthetic tests only; no participant adapter |
+| [Failure semantics](architecture/FAILURE_SEMANTICS.md) | all layers | proposed; eight safeguards read against the architecture at `c830be0`; analysis and follow-ups, no behaviour change |
+| [Safeguard adoption](architecture/SAFEGUARD_ADOPTION.md) | `app.application.common`, `app.application.persistence` | implementation candidate; safeguards kernel in the shared package; command key binding and a bound on waiting work arrive with their own change records; synthetic tests only |
 | [Message broker](architecture/MESSAGE_BROKER.md) | `app.application.messaging`, `app.infrastructure.messaging` | in-memory adapter 0.5.0; MQTT/IoT adapter planned |
 | [HTTP API](architecture/HTTP_API.md) | `app.interfaces.http` | bounded intake/status and privacy-safe reads; candidate live smoke recorded separately |
 | [HTTP documents](architecture/HTTP_DOCUMENTS.md) | `app.application.queries`, `app.interfaces.http` | allowlist reads, bounded intake and durable opaque receipts; see candidate evidence limits |
