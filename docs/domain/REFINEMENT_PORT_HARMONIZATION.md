@@ -25,7 +25,7 @@ A targeted arXiv search did not find a paper that defines contract refinement di
 | --- | --- | --- |
 | port | array-free Protocol in the hexagonal architecture ([Docs-first](../DOCS_FIRST.md)) | **power port** |
 | contract | Pydantic application contract | **behavioural contract** (assume-guarantee; the term follows Shali et al. 2021, who use Willems' behavioural approach) |
-| gauge | observed, read-only state | not used; no gauge-theory reading |
+| gauge | observed, read-only state (**read-only gauge**, see [Glossary](../GLOSSARY.md#gauge)) | not used on this page; ports and contracts get no gauge-theory reading. The frame-choice sense exists only inside the gauge slice, as **embedding gauge** ([Gauge pipeline](../pipelines/GAUGE_PIPELINE.md)) |
 | storage | persistence | **storage function** $H$, always with "function" |
 
 ## Term alignment
