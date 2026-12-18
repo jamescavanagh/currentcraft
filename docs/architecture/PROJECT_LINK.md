@@ -1,6 +1,6 @@
 ---
 title: Project link and reconciliation
-version: 0.2.0
+version: 0.3.0
 tags: [currentcraft, architecture, project-link, reconciliation, eventual-consistency]
 status: proposed
 ---
@@ -30,6 +30,7 @@ Coordinator decisions of 2026-12-18.
 | --- | --- |
 | Query responses carry opaque handles only. | No surface behind the query port returns a source identifier, location or name, and no resolve query is defined. |
 | Binding confirmation uses a delegated list. | Rule 2 and the delegated list section. |
+| Statuses are compared as a completion fraction, shown as an angle on a 2D circle. | The completion reading section. Radius and height are not used. |
 
 ## Words
 
@@ -46,6 +47,8 @@ Coordinator decisions of 2026-12-18.
 | observation | One versioned, minimized reading of one source record at one source time. |
 | checkpoint | How far one source stream has been durably read. Each source has its own. |
 | freshness | For one source: the time of the observation used and the checkpoint it came from. |
+| completion map | Declared data that turns one source's status word into a completion fraction, or into no fraction with a reason. |
+| completion fraction | A declared number from 0 to 1 for a status. A dictionary weight, not a measurement. |
 | drift | A declared pair of fields that two sources report differently. |
 
 ## The aggregate
@@ -119,17 +122,45 @@ flowchart LR
   LINK --> Q["Graph query port<br/>read-only, opaque handles"]
 ```
 
+## Completion reading
+
+Status words differ between sources and between scopes inside one source. They are compared through one number.
+
+### Completion map
+
+- A completion map has one entry per source, status scope and status word. The entry gives either a completion fraction $c$ with $0 \le c \le 1$, or no fraction with a reason.
+- **Progress statuses get a fraction.** Within one scope, the fractions follow the scope's own order of progress and never decrease along it.
+- **Other statuses get no fraction.** A status that says work is held, blocked, at risk or cancelled says nothing about how complete it is. Its entry carries a reason and a flag instead of a number. An earlier fraction is not carried forward as the current one.
+- **Unknown is not zero.** A status missing from the map yields no fraction with the reason `unmapped`. It is never read as $c = 0$.
+- **The fraction is declared, not measured.** It is a dictionary weight chosen by a reviewer. $c = 1$ means the source uses its final progress status. It is not approval, acceptance or release.
+- The map is declarative, versioned and hash-pinned. Only the fraction, the flag and the reason are kept from a status; the status word is not. Real maps stay outside this repository.
+
+### The circle
+
+The fraction is shown as an angle on a circle of fixed radius:
+
+$$\theta = 2\pi c$$
+
+- The reading is the **arc** from $0$ to $\theta$, not a point at $\theta$. An empty arc and a full circle are different pictures, so $c = 0$ and $c = 1$ are never confused. Code must not reduce $\theta$ modulo $2\pi$.
+- No fraction means no arc. It is drawn as an unfilled ring with its flag.
+- The angle is a display of a declared fraction. It is not a probability, not a physical quantity and not a measure of readiness.
+- The representation is two-dimensional. Radius and height carry nothing here. Using radius for effort and height for a monetary amount is intended later work with its own page; neither is defined or built.
+
+### In reconciliation
+
+Two fractions for a declared pair `agree` when they differ by no more than the declared tolerance, and `differ` otherwise. A side with no fraction gives `one_side_unknown` and keeps its reason and flag. The report names both map versions and hashes.
+
 ## Reconciliation
 
 Reconciliation compares; it never repairs.
 
 - **One owner per field.** A declared ownership map names the single source that owns each field. The other side is a copy. Ownership says whose value is the reference. It is not authority to change the other system.
-- **Only declared pairs are compared.** A comparison map lists which field on one source corresponds to which on another, and how values are mapped. An undeclared pair is `not_comparable`. Vocabulary mappings are declarative, versioned data loaded by infrastructure; real ones stay outside this repository.
+- **Only declared pairs are compared.** A comparison map lists which field on one source corresponds to which on another, and how values are mapped. An undeclared pair is `not_comparable`. Statuses are compared only as completion fractions. All maps are declarative, versioned data loaded by infrastructure; real ones stay outside this repository.
 - **Findings, not fixes.** Each compared pair yields one finding:
 
 | Finding | Meaning |
 | --- | --- |
-| `agree` | Both sides known and equal under the declared mapping. |
+| `agree` | Both sides known and equal under the declared mapping and tolerance. |
 | `differ` | Both sides known and unequal. The owner's value is named as the reference. |
 | `one_side_unknown` | One side has no value. The reason is kept. |
 | `not_comparable` | No declared mapping, or a value outside the mapping. |
@@ -154,7 +185,7 @@ A document relates to a work item through a candidate edge only.
 | Query | Returns |
 | --- | --- |
 | project by external key | The link handle, the binding counts by state and role, and freshness per source. An unknown key returns not found, with no hint of near matches. |
-| work items for project | Member handles with role and binding state, bounded, with an opaque cursor. |
+| work items for project | Member handles with role, binding state and completion reading, bounded, with an opaque cursor. |
 | documents for work item | Edge handles with state and evidence kind, bounded, with an opaque cursor. |
 
 Every response uses opaque handles only: no source identifier, location, name or free text, on any surface. There is no query that turns a handle back into a source location. A reader who needs to open a record goes to the source system with their own access there.
@@ -165,9 +196,9 @@ Every response states the binding state of what it returns, the freshness of eac
 
 | Layer | Proposal |
 | --- | --- |
-| `app.application.project_link` contracts | `ProjectLink`, `LinkMember`, `MemberBinding`, `BindingDecision`, `DelegatedList`, `Delegate`, `SourceObservation`, `Freshness`, `FieldOwnership`, `ComparisonMap`, `DriftFinding`, `DriftReport`, `DocumentLinkCandidate` |
-| ports | `ProjectRecordSource`, `WorkItemSource`, `DelegatedListSource`, `BindingRegistry`, `ProjectGraphQuery` |
-| `app.infrastructure.project_link` | In-memory adapters, a hash-checked delegated list loader and a synthetic fixture only. Source adapters for real systems are private. |
+| `app.application.project_link` contracts | `ProjectLink`, `LinkMember`, `MemberBinding`, `BindingDecision`, `DelegatedList`, `Delegate`, `SourceObservation`, `Freshness`, `CompletionMap`, `CompletionReading`, `FieldOwnership`, `ComparisonMap`, `DriftFinding`, `DriftReport`, `DocumentLinkCandidate` |
+| ports | `ProjectRecordSource`, `WorkItemSource`, `DelegatedListSource`, `CompletionMapSource`, `BindingRegistry`, `ProjectGraphQuery` |
+| `app.infrastructure.project_link` | In-memory adapters, hash-checked loaders for the delegated list and the completion map, and a synthetic fixture only. Source adapters for real systems are private. |
 
 Contracts are Pydantic with a description on every field. Persisted identities of existing records do not change.
 
@@ -185,10 +216,14 @@ All on synthetic fixtures.
 - A replayed observation stores no new version; an older observation and a same-time projection drift fail closed.
 - A held checkpoint does not advance on a failed page or a failed store.
 - A record absent from a scan produces no deletion and no finding of removal.
+- A completion map with a fraction outside 0 to 1, a decreasing fraction along a scope's progress order, or a mismatched hash is refused at load.
+- An unmapped status and a held or cancelled status each yield no fraction with a reason, never zero.
+- The arc for $c = 0$ and the arc for $c = 1$ are distinct readings; no angle is reduced modulo a full turn.
+- Two fractions inside the tolerance `agree`; outside it they `differ`; a side with no fraction is `one_side_unknown`.
 - Each finding kind is produced by a fixture built for it, and `stale` wins over `differ` when either side is past its bound.
 - An undeclared field pair is `not_comparable` and is never compared.
 - A document edge stays a candidate regardless of its retrieval score.
-- Query responses contain no source identifier, location, name or free text, and always carry binding state and freshness.
+- Query responses contain no source identifier, location, name, status word or free text, and always carry binding state and freshness.
 - Layering: the application slice imports no infrastructure, driver or numeric library.
 
 ## Not claimed
@@ -198,7 +233,9 @@ All on synthetic fixtures.
 - No writeback, repair, deletion or automatic binding.
 - No bound on convergence time and no exactly-once claim.
 - No identity check: the delegated list says which handle may decide; proving a caller is that person is a deployment concern.
-- No process validity: a link, a role or an agreement between sources is not evidence that work is ready, approved or complete.
+- No measured progress: a completion fraction is a declared weight for a status word.
+- No radius or height reading: effort and monetary amount are not modelled here.
+- No process validity: a link, a role, a fraction or an agreement between sources is not evidence that work is ready, approved or complete.
 
 ## Open decisions
 
@@ -208,5 +245,7 @@ All on synthetic fixtures.
 | Whether one work item may ever serve two projects | Rule 5 forbids it today. |
 | What to report when a source shows two plausible primaries | Rule 4 refuses the second; the reader still needs an explanation. |
 | What a revocation does to bindings a delegate confirmed earlier | Rule 2 checks the list at decision time only. |
+| Tolerance for two completion fractions to agree | The `agree` and `differ` findings need it. |
+| Who reviews a completion map | The fractions are declared weights. |
 | Freshness bounds per source | `stale` needs them. |
 | Deletion signal and policy | Absence is not deletion; nothing else is defined. |
