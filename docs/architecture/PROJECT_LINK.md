@@ -1,6 +1,6 @@
 ---
 title: Project link and reconciliation
-version: 0.4.0
+version: 0.5.0
 tags: [currentcraft, architecture, project-link, reconciliation, eventual-consistency]
 status: proposed
 ---
@@ -30,10 +30,11 @@ Coordinator decisions of 2026-12-18.
 | --- | --- |
 | Query responses carry opaque handles only. | No surface behind the query port returns a source identifier, location or name, and no resolve query is defined. |
 | Binding confirmation uses a delegated list. | Rule 2 and the delegated list section. |
+| Revocation is handled through confidence levels. | Rule 9 and the confidence levels section. Revocation lowers a level and removes nothing. |
 | Statuses are compared as a completion fraction, shown as an angle on a 2D circle. | The completion reading section. Radius and height are not used. |
 | Completion fractions may be proposed by an automated resource and are reviewed by the coordinator. | A proposed map is not used until its version is reviewed. |
 | Two completion fractions agree when they are no more than 0.05 apart. | The tolerance in reconciliation, read as five percentage points. |
-| Work item start and due dates are kept. | Dates are part of the minimized observation and may be compared. |
+| Work item start and due dates are kept, with one day of slack. | Dates are part of the minimized observation. Two dates agree when no more than one calendar day apart. |
 
 ## Words
 
@@ -47,6 +48,7 @@ Coordinator decisions of 2026-12-18.
 | binding | The statement that a work item belongs to a project link. It is a candidate until a person confirms it. |
 | delegated list | The versioned list of who may confirm or reject a binding, and in what scope. |
 | delegate | One entry on that list: an opaque resource handle for a person, a scope and a validity window. |
+| confidence level | A declared, ordered label on a binding, set by rule. Not a score and not a retrieval confidence. |
 | observation | One versioned, minimized reading of one source record at one source time. |
 | checkpoint | How far one source stream has been durably read. Each source has its own. |
 | freshness | For one source: the time of the observation used and the checkpoint it came from. |
@@ -62,7 +64,7 @@ Coordinator decisions of 2026-12-18.
 | --- | --- |
 | project | The opaque project UUID, the exact record version and the digest it was confirmed against. |
 | external key | One `ExternalReference`. The namespace is deployment configuration. |
-| members | Zero or more confirmed bindings, each with a work item handle, a role and its decision record. |
+| members | Zero or more confirmed bindings, each with a work item handle, a role, a confidence level and its decision record. |
 | candidates | Proposed bindings with the evidence that suggested them. They are not members. |
 | history | Superseded and rejected bindings. Nothing is deleted. |
 
@@ -76,6 +78,7 @@ Coordinator decisions of 2026-12-18.
 6. **A member pins what was confirmed.** The binding records the project record version and digest. A later change to the project does not silently carry the binding forward as re-confirmed; the link reports it as confirmed against an earlier version.
 7. **Rebinding is explicit.** Moving a work item to another link is a new decision that supersedes the old one. It is never automated.
 8. **Malformed keys are held.** A key that does not satisfy the configured shape is kept as a candidate with a reason. It is neither corrected nor dropped.
+9. **Revocation lowers confidence; it removes nothing.** When a delegate is revoked or leaves the list, the bindings that delegate confirmed stay members at a lower confidence level until a current delegate re-confirms or rejects them.
 
 ### Delegated list
 
@@ -85,6 +88,20 @@ Coordinator decisions of 2026-12-18.
 - Being on the list is authority to confirm or reject bindings. It grants nothing else.
 - A delegate is a person. An automated resource may propose a candidate and may never confirm one.
 
+### Confidence levels
+
+| Level | When |
+| --- | --- |
+| `confirmed` | A delegate on the current list, in scope and in window, confirmed it. |
+| `confirmed_revoked` | It was confirmed, and that delegate has since been revoked or has left the list. |
+| `candidate` | Proposed and not yet decided. |
+
+- The level is derived by rule from the binding's decision and the delegated list in force. No model, score or retrieval result sets it.
+- A new list version that drops or revokes a delegate lowers that delegate's bindings in one atomic step. History is kept.
+- Re-confirmation by a current delegate is a new decision and restores `confirmed`.
+- Every report and query response states the level. Reconciliation still runs on a `confirmed_revoked` binding and its findings carry the level.
+- The level names and their number are a proposal.
+
 ### Binding states
 
 ```mermaid
@@ -92,6 +109,9 @@ stateDiagram-v2
   [*] --> candidate: "key match or operator proposal"
   candidate --> confirmed: "delegate decision, list version, evidence"
   candidate --> rejected: "delegate decision"
+  confirmed --> confirmed_revoked: "delegate revoked or off the list"
+  confirmed_revoked --> confirmed: "re-confirmed by a current delegate"
+  confirmed_revoked --> rejected: "delegate decision"
   confirmed --> superseded: "explicit rebinding or removal"
   rejected --> candidate: "new evidence"
 ```
@@ -120,7 +140,8 @@ flowchart LR
   OBS --> CAND["Candidate bindings<br/>key match, never identity"]
   DEL["Delegated list<br/>versioned, hash-pinned"] --> DEC["Delegate decision"]
   CAND --> DEC
-  DEC -->|"confirmed, with evidence"| LINK["ProjectLink<br/>confirmed members"]
+  DEC -->|"confirmed, with evidence"| LINK["ProjectLink<br/>members with confidence level"]
+  DEL -->|"revocation lowers level"| LINK
   LINK --> RECON["Reconciliation<br/>field owners, freshness"]
   OBS --> RECON
   RECON --> DRIFT["Drift report<br/>read-only"]
@@ -167,7 +188,8 @@ Two fractions for a declared pair `agree` when $|c_1 - c_2| \le 0.05$, and `diff
 Reconciliation compares; it never repairs.
 
 - **One owner per field.** A declared ownership map names the single source that owns each field. The other side is a copy. Ownership says whose value is the reference. It is not authority to change the other system.
-- **Only declared pairs are compared.** A comparison map lists which field on one source corresponds to which on another, and how values are mapped. An undeclared pair is `not_comparable`. Statuses are compared only as completion fractions. Dates are compared as dates under the declared pairing. All maps are declarative, versioned data loaded by infrastructure; real ones stay outside this repository.
+- **Only declared pairs are compared.** A comparison map lists which field on one source corresponds to which on another, and how values are mapped. An undeclared pair is `not_comparable`. Statuses are compared only as completion fractions. All maps are declarative, versioned data loaded by infrastructure; real ones stay outside this repository.
+- **Dates have one day of slack.** Two dates for a declared pair `agree` when they are no more than one calendar day apart, inclusive. They are compared as calendar dates in one configured time zone, never as instants.
 - **Findings, not fixes.** Each compared pair yields one finding:
 
 | Finding | Meaning |
@@ -178,7 +200,7 @@ Reconciliation compares; it never repairs.
 | `not_comparable` | No declared mapping, or a value outside the mapping. |
 | `stale` | Either side is older than the declared bound, so no agreement or difference is asserted. |
 
-- **The report carries its envelope.** Source and version of each side, mapping hash, ownership map hash, freshness per source, and the run that produced it.
+- **The report carries its envelope.** Source and version of each side, mapping hash, ownership map hash, freshness per source, the confidence level of the binding, and the run that produced it.
 - **No writeback.** A later slice may deliver one owner-side field at a time through an explicit intent, a claim before the attempt, an independent readback and operator reconciliation after any uncertain outcome. That slice needs its own page.
 
 ## Documents
@@ -188,7 +210,7 @@ A document relates to a work item through a candidate edge only.
 - The edge runs from an exact document revision and locator (page, section or cell, as in [Hierarchical evidence chunks](EVIDENCE_CHUNKS.md)) to a work item handle.
 - It records what suggested it: a shared key, a path convention applied by a private adapter, a retrieval hit, or an operator.
 - Retrieval confidence is not relation confidence. A score never confirms an edge.
-- Confirmation follows the same delegate decision rule as a binding. A confirmed edge still asserts nothing about document approval or lifecycle.
+- Confirmation follows the same delegate decision rule as a binding, and the same confidence levels. A confirmed edge still asserts nothing about document approval or lifecycle.
 
 ## Query port
 
@@ -196,19 +218,19 @@ A document relates to a work item through a candidate edge only.
 
 | Query | Returns |
 | --- | --- |
-| project by external key | The link handle, the binding counts by state and role, and freshness per source. An unknown key returns not found, with no hint of near matches. |
-| work items for project | Member handles with role, binding state and completion reading, bounded, with an opaque cursor. |
-| documents for work item | Edge handles with state and evidence kind, bounded, with an opaque cursor. |
+| project by external key | The link handle, the binding counts by confidence level and role, and freshness per source. An unknown key returns not found, with no hint of near matches. |
+| work items for project | Member handles with role, confidence level and completion reading, bounded, with an opaque cursor. |
+| documents for work item | Edge handles with confidence level and evidence kind, bounded, with an opaque cursor. |
 
 Every response uses opaque handles only: no source identifier, location, name or free text, on any surface. There is no query that turns a handle back into a source location. A reader who needs to open a record goes to the source system with their own access there.
 
-Every response states the binding state of what it returns, the freshness of each source, and that it is an observation, not an approval.
+Every response states the confidence level of what it returns, the freshness of each source, and that it is an observation, not an approval.
 
 ## Proposed slice
 
 | Layer | Proposal |
 | --- | --- |
-| `app.application.project_link` contracts | `ProjectLink`, `LinkMember`, `MemberBinding`, `BindingDecision`, `DelegatedList`, `Delegate`, `SourceObservation`, `Freshness`, `CompletionMap`, `CompletionMapReview`, `CompletionReading`, `FieldOwnership`, `ComparisonMap`, `DriftFinding`, `DriftReport`, `DocumentLinkCandidate` |
+| `app.application.project_link` contracts | `ProjectLink`, `LinkMember`, `MemberBinding`, `BindingDecision`, `ConfidenceLevel`, `DelegatedList`, `Delegate`, `SourceObservation`, `Freshness`, `CompletionMap`, `CompletionMapReview`, `CompletionReading`, `FieldOwnership`, `ComparisonMap`, `DriftFinding`, `DriftReport`, `DocumentLinkCandidate` |
 | ports | `ProjectRecordSource`, `WorkItemSource`, `DelegatedListSource`, `CompletionMapSource`, `BindingRegistry`, `ProjectGraphQuery` |
 | `app.infrastructure.project_link` | In-memory adapters, hash-checked loaders for the delegated list and the completion map, and a synthetic fixture only. Source adapters for real systems are private. |
 
@@ -223,6 +245,8 @@ All on synthetic fixtures.
 - A decision from a handle that is absent from the delegated list, outside its scope or outside its window is refused and stores nothing.
 - A delegated list whose hash does not match is refused at load.
 - An automated resource cannot confirm or reject.
+- Revoking a delegate lowers that delegate's bindings to `confirmed_revoked` in one step, unbinds none and keeps history. Bindings confirmed by other delegates are unchanged.
+- Re-confirmation by a current delegate restores `confirmed` as a new decision.
 - A second `primary`, a duplicate `(namespace, key)`, and a second confirmed link for one work item are each refused.
 - A malformed key is held as a candidate with a reason.
 - A replayed observation stores no new version; an older observation and a same-time projection drift fail closed.
@@ -233,10 +257,11 @@ All on synthetic fixtures.
 - An unmapped status and a held or cancelled status each yield no fraction with a reason, never zero.
 - The arc for $c = 0$ and the arc for $c = 1$ are distinct readings; no angle is reduced modulo a full turn.
 - Two fractions exactly 0.05 apart `agree`; any larger gap `differ`; a side with no fraction is `one_side_unknown`.
+- Two dates one calendar day apart `agree`; two days apart `differ`; the result does not change with the time of day of either observation.
 - Each finding kind is produced by a fixture built for it, and `stale` wins over `differ` when either side is past its bound.
 - An undeclared field pair is `not_comparable` and is never compared.
 - A document edge stays a candidate regardless of its retrieval score.
-- Query responses contain no source identifier, location, name, status word or free text, and always carry binding state and freshness.
+- Query responses contain no source identifier, location, name, status word or free text, and always carry confidence level and freshness.
 - Layering: the application slice imports no infrastructure, driver or numeric library.
 
 ## Not claimed
@@ -247,8 +272,9 @@ All on synthetic fixtures.
 - No bound on convergence time and no exactly-once claim.
 - No identity check: the delegated list says which handle may decide; proving a caller is that person is a deployment concern.
 - No measured progress: a completion fraction is a declared weight for a status word, proposed by an automated resource and reviewed as a convention.
+- No statistical meaning in a confidence level: it is a rule-derived label.
 - No radius or height reading: effort and monetary amount are not modelled here.
-- No process validity: a link, a role, a fraction or an agreement between sources is not evidence that work is ready, approved or complete.
+- No process validity: a link, a role, a level, a fraction or an agreement between sources is not evidence that work is ready, approved or complete.
 
 ## Open decisions
 
@@ -257,6 +283,6 @@ All on synthetic fixtures.
 | Scope in which an external key is unique | Rule 3 needs it. |
 | Whether one work item may ever serve two projects | Rule 5 forbids it today. |
 | What to report when a source shows two plausible primaries | Rule 4 refuses the second; the reader still needs an explanation. |
-| What a revocation does to bindings a delegate confirmed earlier | Rule 2 checks the list at decision time only. |
+| The names and number of confidence levels | Rule 9 uses three proposed levels. |
 | Freshness bounds per source | `stale` needs them. |
 | Deletion signal and policy | Absence is not deletion; nothing else is defined. |
