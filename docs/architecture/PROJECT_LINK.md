@@ -1,6 +1,6 @@
 ---
 title: Project link and reconciliation
-version: 0.1.0
+version: 0.2.0
 tags: [currentcraft, architecture, project-link, reconciliation, eventual-consistency]
 status: proposed
 ---
@@ -22,6 +22,15 @@ This slice gives a person one place to ask three questions and get an honest ans
 
 It serves the purpose in the [docs index](../README.md): practical understanding and feasible choices. It reports. It does not decide, approve, repair or write back.
 
+## Decisions recorded
+
+Coordinator decisions of 2026-12-18.
+
+| Decision | Effect on this page |
+| --- | --- |
+| Query responses carry opaque handles only. | No surface behind the query port returns a source identifier, location or name, and no resolve query is defined. |
+| Binding confirmation uses a delegated list. | Rule 2 and the delegated list section. |
+
 ## Words
 
 | Word | Meaning here |
@@ -32,6 +41,8 @@ It serves the purpose in the [docs index](../README.md): practical understanding
 | member | A work item bound to a project link, with a role. |
 | role | `primary` or `implementation`. Part of the binding, confirmed with it. |
 | binding | The statement that a work item belongs to a project link. It is a candidate until a person confirms it. |
+| delegated list | The versioned list of who may confirm or reject a binding, and in what scope. |
+| delegate | One entry on that list: an opaque resource handle for a person, a scope and a validity window. |
 | observation | One versioned, minimized reading of one source record at one source time. |
 | checkpoint | How far one source stream has been durably read. Each source has its own. |
 | freshness | For one source: the time of the observation used and the checkpoint it came from. |
@@ -52,7 +63,7 @@ It serves the purpose in the [docs index](../README.md): practical understanding
 ### Rules
 
 1. **A key match is a candidate, never a binding.** Project identity is not parsed from a name, a field, a tag or a location. A matching key in a source field proposes a binding and nothing more.
-2. **Confirmation is a human decision.** A candidate becomes a member only with a recorded decision that carries who decided, the authority reference, the evidence and the time. Confirmation of a binding is not approval of the work, and it moves nothing on the [release ladder](../domain/RELEASE_LADDER.md).
+2. **Confirmation is a human decision by a delegate.** A candidate becomes a member only with a recorded decision that carries the delegate, the delegated list version and hash, the evidence and the time. A decision from anyone not allowed by the delegated list is refused. Confirmation of a binding is not approval of the work, and it moves nothing on the [release ladder](../domain/RELEASE_LADDER.md).
 3. **One project per link, one link per key.** Two links with the same `(namespace, key)` in one deployment scope fail closed. No code picks a winner.
 4. **At most one primary.** A link has zero or one confirmed `primary` member. Zero is allowed and is reported as unknown with a reason. A second `primary` is refused until the first is superseded.
 5. **A work item is a confirmed member of at most one link.** It may be a candidate for several.
@@ -60,13 +71,21 @@ It serves the purpose in the [docs index](../README.md): practical understanding
 7. **Rebinding is explicit.** Moving a work item to another link is a new decision that supersedes the old one. It is never automated.
 8. **Malformed keys are held.** A key that does not satisfy the configured shape is kept as a candidate with a reason. It is neither corrected nor dropped.
 
+### Delegated list
+
+- The list is declarative, versioned reference data. Infrastructure loads it and checks its hash; the application reads it through a port. Real lists stay outside this repository, which carries a synthetic one only.
+- Each entry names one delegate by an opaque resource handle, the scope it may decide and a validity window.
+- A decision is checked against the list in force at decision time. A delegate missing from the list, outside its scope or outside its window is refused before anything is stored.
+- Being on the list is authority to confirm or reject bindings. It grants nothing else.
+- A delegate is a person. An automated resource may propose a candidate and may never confirm one.
+
 ### Binding states
 
 ```mermaid
 stateDiagram-v2
   [*] --> candidate: "key match or operator proposal"
-  candidate --> confirmed: "human decision, authority, evidence"
-  candidate --> rejected: "human decision"
+  candidate --> confirmed: "delegate decision, list version, evidence"
+  candidate --> rejected: "delegate decision"
   confirmed --> superseded: "explicit rebinding or removal"
   rejected --> candidate: "new evidence"
 ```
@@ -91,7 +110,9 @@ flowchart LR
   WRK["Work tracker source<br/>poll, own checkpoint"] --> OBS
   DOC["Document source<br/>poll, own checkpoint"] --> OBS
   OBS --> CAND["Candidate bindings<br/>key match, never identity"]
-  CAND -->|"human decision, authority, evidence"| LINK["ProjectLink<br/>confirmed members"]
+  DEL["Delegated list<br/>versioned, hash-pinned"] --> DEC["Delegate decision"]
+  CAND --> DEC
+  DEC -->|"confirmed, with evidence"| LINK["ProjectLink<br/>confirmed members"]
   LINK --> RECON["Reconciliation<br/>field owners, freshness"]
   OBS --> RECON
   RECON --> DRIFT["Drift report<br/>read-only"]
@@ -124,7 +145,7 @@ A document relates to a work item through a candidate edge only.
 - The edge runs from an exact document revision and locator (page, section or cell, as in [Hierarchical evidence chunks](EVIDENCE_CHUNKS.md)) to a work item handle.
 - It records what suggested it: a shared key, a path convention applied by a private adapter, a retrieval hit, or an operator.
 - Retrieval confidence is not relation confidence. A score never confirms an edge.
-- Confirmation follows the same human decision rule as a binding. A confirmed edge still asserts nothing about document approval or lifecycle.
+- Confirmation follows the same delegate decision rule as a binding. A confirmed edge still asserts nothing about document approval or lifecycle.
 
 ## Query port
 
@@ -134,17 +155,19 @@ A document relates to a work item through a candidate edge only.
 | --- | --- |
 | project by external key | The link handle, the binding counts by state and role, and freshness per source. An unknown key returns not found, with no hint of near matches. |
 | work items for project | Member handles with role and binding state, bounded, with an opaque cursor. |
-| documents for work item | Edge handles with state and evidence locators, bounded, with an opaque cursor. |
+| documents for work item | Edge handles with state and evidence kind, bounded, with an opaque cursor. |
 
-Every response uses opaque handles, never source identifiers, names or free text. Every response states the binding state of what it returns, the freshness of each source, and that it is an observation, not an approval.
+Every response uses opaque handles only: no source identifier, location, name or free text, on any surface. There is no query that turns a handle back into a source location. A reader who needs to open a record goes to the source system with their own access there.
+
+Every response states the binding state of what it returns, the freshness of each source, and that it is an observation, not an approval.
 
 ## Proposed slice
 
 | Layer | Proposal |
 | --- | --- |
-| `app.application.project_link` contracts | `ProjectLink`, `LinkMember`, `MemberBinding`, `BindingDecision`, `SourceObservation`, `Freshness`, `FieldOwnership`, `ComparisonMap`, `DriftFinding`, `DriftReport`, `DocumentLinkCandidate` |
-| ports | `ProjectRecordSource`, `WorkItemSource`, `BindingRegistry`, `ProjectGraphQuery` |
-| `app.infrastructure.project_link` | In-memory adapters and a synthetic fixture only. Source adapters for real systems are private. |
+| `app.application.project_link` contracts | `ProjectLink`, `LinkMember`, `MemberBinding`, `BindingDecision`, `DelegatedList`, `Delegate`, `SourceObservation`, `Freshness`, `FieldOwnership`, `ComparisonMap`, `DriftFinding`, `DriftReport`, `DocumentLinkCandidate` |
+| ports | `ProjectRecordSource`, `WorkItemSource`, `DelegatedListSource`, `BindingRegistry`, `ProjectGraphQuery` |
+| `app.infrastructure.project_link` | In-memory adapters, a hash-checked delegated list loader and a synthetic fixture only. Source adapters for real systems are private. |
 
 Contracts are Pydantic with a description on every field. Persisted identities of existing records do not change.
 
@@ -153,7 +176,10 @@ Contracts are Pydantic with a description on every field. Persisted identities o
 All on synthetic fixtures.
 
 - A key match alone creates a candidate and never a member.
-- Confirmation without a decision record, authority reference or evidence is refused.
+- Confirmation without a decision record, a delegated list version or evidence is refused.
+- A decision from a handle that is absent from the delegated list, outside its scope or outside its window is refused and stores nothing.
+- A delegated list whose hash does not match is refused at load.
+- An automated resource cannot confirm or reject.
 - A second `primary`, a duplicate `(namespace, key)`, and a second confirmed link for one work item are each refused.
 - A malformed key is held as a candidate with a reason.
 - A replayed observation stores no new version; an older observation and a same-time projection drift fail closed.
@@ -162,7 +188,7 @@ All on synthetic fixtures.
 - Each finding kind is produced by a fixture built for it, and `stale` wins over `differ` when either side is past its bound.
 - An undeclared field pair is `not_comparable` and is never compared.
 - A document edge stays a candidate regardless of its retrieval score.
-- Query responses contain no source identifier, name or free text, and always carry binding state and freshness.
+- Query responses contain no source identifier, location, name or free text, and always carry binding state and freshness.
 - Layering: the application slice imports no infrastructure, driver or numeric library.
 
 ## Not claimed
@@ -171,6 +197,7 @@ All on synthetic fixtures.
 - No source adapter, schedule, tool-protocol server or dashboard.
 - No writeback, repair, deletion or automatic binding.
 - No bound on convergence time and no exactly-once claim.
+- No identity check: the delegated list says which handle may decide; proving a caller is that person is a deployment concern.
 - No process validity: a link, a role or an agreement between sources is not evidence that work is ready, approved or complete.
 
 ## Open decisions
@@ -180,6 +207,6 @@ All on synthetic fixtures.
 | Scope in which an external key is unique | Rule 3 needs it. |
 | Whether one work item may ever serve two projects | Rule 5 forbids it today. |
 | What to report when a source shows two plausible primaries | Rule 4 refuses the second; the reader still needs an explanation. |
-| Who may confirm a binding | Rule 2 needs an authority reference; role labels are placeholders. |
+| What a revocation does to bindings a delegate confirmed earlier | Rule 2 checks the list at decision time only. |
 | Freshness bounds per source | `stale` needs them. |
 | Deletion signal and policy | Absence is not deletion; nothing else is defined. |
