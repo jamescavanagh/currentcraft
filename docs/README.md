@@ -47,6 +47,7 @@ Open this folder as an Obsidian vault (or a folder inside one). Diagrams are `me
 | [P4 integration plan](architecture/P4_INTEGRATION.md) | `app.application.p4`, persistence, messaging | planned only: transaction boundaries, delivery and recovery |
 | [Drawing and document lifecycle](domain/DOCUMENT_LIFECYCLE.md) | `app.domain.document` | corrected accepted requirements for 0.11.0; implementation pending |
 | [Drawing controlled release](domain/DRAWING_CONTROLLED_RELEASE.md) | separate Drawing aggregate | accepted option 2; proposed described fields; not implemented |
+| [Lifecycle stage authority map](domain/LIFECYCLE_AUTHORITY_MAP.md) | stage decisions L1-L6 feeding the release ladder | proposed; docs only; role labels are placeholders, no delegations |
 | [Contract-path evaluation](pipelines/CONTRACT_MARKOV.md) | `app.domain.contract`, `app.application.simulation.markov_evaluator` | implementation candidate; synthetic assessment, never execution authority |
 | [Bounded utility runtime](pipelines/AGENTIC_UTILITY.md) | `app.application.simulation.agentic_evaluator`, `app.infrastructure.simulation` | implementation candidate; cooperative wall budget; durable staging deferred |
 | [Public source sanitizer](architecture/PUBLIC_SOURCE_SANITIZER.md) | `app.application.p4.sanitizer` | generic implementation with synthetic conformance tests; no source adapter or live wiring |
