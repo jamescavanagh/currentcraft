@@ -1,0 +1,7 @@
+# Project link promotion contract
+
+Implements the pure contract and synthetic acceptance tests for [primary promotion](../architecture/PROJECT_LINK_PROMOTION.md). `PrimaryLink` wraps the task-era snapshot with explicit policy provenance and a single effective primary. New consumers use `primary()` and `active_handles()` rather than treating the historical task snapshot as the current registry. The original task binding and its human history are untouched. Evidence extraction, source integration and persistence are outside this slice.
+
+A single dedicated List or Folder with exact key evidence qualifies. A shared container, missing or mismatched key, or conflicting qualifying containers do not promote. The rule returns a review outcome rather than an automatic tie-breaker. A successful handoff is one immutable aggregate update with the project version and digest, evidence references and policy version. Replaying the successful handoff does not add a revision. No human delegate decision is fabricated. No work is approved or released.
+
+Not claimed: live discovery, human review UI or resolver, migration of legacy consumers, a transaction or concurrency guarantee in storage, generated references, or any task or time-entry writeback. The future registry must check revision and cross-link uniqueness transactionally when it persists a handoff. The task-only snapshot is not a public response DTO.
