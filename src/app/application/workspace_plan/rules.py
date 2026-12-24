@@ -21,21 +21,53 @@ CATEGORY_ORDER = ("internal_labor", "outsourced_labor", "vendor_service", "equip
 
 # --- R2 -----------------------------------------------------------------------------------------------------------
 
+def primary_accounts(snapshot: ErpSnapshot) -> dict[str, Optional[str]]:
+    """Map every user handle to its primary account handle, or None when it cannot be resolved (R2).
+
+    Accounts sharing a match key belong to one person. The single primary wins; a lone account is its own primary;
+    two primaries, or several secondaries without a primary, resolve to None. A user without a key maps to itself.
+    """
+    groups: dict[str, list] = defaultdict(list)
+    out: dict[str, Optional[str]] = {}
+    for user in snapshot.users:
+        if user.match_key is None:
+            out[user.user_ref] = user.user_ref
+        else:
+            groups[user.match_key].append(user)
+    for accounts in groups.values():
+        primaries = [u for u in accounts if u.account_role == "primary"]
+        if len(primaries) == 1:
+            resolved = primaries[0].user_ref
+        elif not primaries and len(accounts) == 1:
+            resolved = accounts[0].user_ref
+        else:
+            resolved = None
+        for user in accounts:
+            out[user.user_ref] = resolved
+    return out
+
+
 def match_users(snapshot: ErpSnapshot, chart: OrgChart) -> tuple[UserMatch, ...]:
-    """Match each ERP user to exactly one org chart person by opaque key equality, sorted by user handle."""
+    """Match each ERP user to exactly one org chart person by opaque key equality, sorted by user handle.
+
+    A secondary account matches the same person as its primary and records the primary it resolves to.
+    """
     by_key: dict[str, list[str]] = defaultdict(list)
     for entry in chart.entries:
         by_key[entry.match_key].append(entry.person)
+    primary_of = primary_accounts(snapshot)
     out = []
     for user in sorted(snapshot.users, key=lambda u: u.user_ref):
         if user.match_key is None:
             out.append(UserMatch(user_ref=user.user_ref, outcome="no_key"))
             continue
         people = by_key.get(user.match_key, [])
-        if len(people) == 1:
-            out.append(UserMatch(user_ref=user.user_ref, outcome="matched", person=people[0]))
+        primary = primary_of[user.user_ref]
+        if len(people) == 1 and primary is not None:
+            out.append(UserMatch(user_ref=user.user_ref, outcome="matched", person=people[0], primary_user=primary))
         else:
-            out.append(UserMatch(user_ref=user.user_ref, outcome="ambiguous" if people else "unmatched"))
+            out.append(UserMatch(user_ref=user.user_ref,
+                                 outcome="unmatched" if not people and primary is not None else "ambiguous"))
     return tuple(out)
 
 
@@ -118,10 +150,11 @@ def size_project(snapshot: ErpSnapshot, project_id: UUID, policy: SizingPolicy, 
     total = sum((t.amount for t in totals), Decimal(0))
     third = sum((sums[c] for c in THIRD_PARTY), Decimal(0))
     share = third / total if total else Decimal(0)
+    primary_of = primary_accounts(snapshot)
     per_user: dict[str, Decimal] = defaultdict(Decimal)
     for entry in snapshot.time_cards:
         if entry.project_id == project_id:
-            per_user[entry.user_ref] += entry.hours
+            per_user[primary_of[entry.user_ref] or entry.user_ref] += entry.hours
     hours = sum(per_user.values(), Decimal(0))
     if excluded:
         tier, reason = None, "not_comparable"
