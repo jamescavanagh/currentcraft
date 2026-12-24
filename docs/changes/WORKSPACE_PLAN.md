@@ -33,8 +33,15 @@ Not run: the full repository gate, coverage, Python 3.11, `dmgov accept`, the pr
 
 Not done:
 
-- The private ERP source adapter and sanitizer, the org chart workbook reader and the live workspace observer and destination adapters. They implement the ports in the private repository.
+- The private ERP source adapter and sanitizer (projects, lines, time cards, and the users table that also serves as the org chart source) and the live workspace observer and destination adapters. They implement the ports in the private repository.
 - No composition root, HTTP route or generated contract reference; the slice is not yet in `scripts/gen_agency_contract_docs.py`. No coverage floor was added. The docs index row and root CHANGELOG are unchanged; this record is additive.
-- The org chart match-key derivation rule (what is normalized and keyed) is a private sanitizer decision still to be made.
+- The private sanitizer's email normalization and keyed hashing for the match key.
+
+Coordinator decisions (2026-12-24):
+
+- Org chart matching: the ERP users table carries the org chart link; users merge on work email address. The private sanitizer turns the email into the opaque match key; the address never enters the public tree.
+- Sizing thresholds are set by service managers and supplied as a versioned `SizingPolicy`.
+- Region rules stay provisional and will be refined later.
+- The command id scheme and `COMMAND_NAMESPACE` are accepted.
 
 Not implemented or claimed: any live read or write, permission change, production policy, measured domain project size, deletion, demotion, time-entry move, exactly-once external write, merge or deployment.
