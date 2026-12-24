@@ -14,8 +14,8 @@ from .contracts import (CONTRACTS, DISCOVERY_OUTCOME_MEANINGS, MATCH_OUTCOME_MEA
 from .executor import REFUSALS, Refused, execute_plan  # noqa: F401
 from .planner import COMMAND_NAMESPACE, make_command, plan_migration, planned_ref  # noqa: F401
 from .ports import ErpSource, OrgChartSource, RegistryStore, WorkspaceDestination, WorkspaceObserver  # noqa: F401
-from .rules import (build_registry, dashboard, discover_homes, match_users, propose_access,  # noqa: F401
-                    render_sizing_doc, size_project)
+from .rules import (build_registry, dashboard, discover_homes, match_users, primary_accounts,  # noqa: F401
+                    propose_access, render_sizing_doc, size_project)
 from .service import prepare  # noqa: F401
 
 TENSOR_CONTRACTS = ()

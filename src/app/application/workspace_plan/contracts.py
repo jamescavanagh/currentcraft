@@ -28,6 +28,7 @@ LineCategory = Literal["internal_labor", "outsourced_labor", "vendor_service", "
                        "other"]
 AmountBasis = Literal["sell", "cost", "budget"]
 Membership = Literal["full_member", "contractor", "external", "unknown"]
+AccountRole = Literal["primary", "secondary"]
 ProjectStatus = Literal["opportunity", "active", "on_hold", "closed", "unknown"]
 Completeness = Literal["complete", "partial"]
 ContainerKind = Literal["task", "list", "folder"]
@@ -51,9 +52,10 @@ THIRD_PARTY = frozenset({"outsourced_labor", "vendor_service"})
 """Line categories counted as third-party involvement (R5)."""
 
 MATCH_OUTCOME_MEANINGS = {
-    "matched": "Exactly one org chart person carries the user's match key.",
+    "matched": "Exactly one org chart person carries the user's match key, and the account resolves to one primary.",
     "unmatched": "No org chart person carries the user's match key.",
-    "ambiguous": "Two or more org chart people carry the key. Held for a person; no access.",
+    "ambiguous": "Two or more org chart people carry the key, or the key has two primary accounts (or several "
+                 "secondaries and no primary). Held for a person; no access.",
     "no_key": "The user has no match key, so nothing is compared.",
 }
 DISCOVERY_OUTCOME_MEANINGS = {
@@ -102,6 +104,9 @@ class ErpUser(_Frozen):
     match_key: Optional[Digest] = Field(default=None, description="Opaque match key from the private sanitizer; "
                                         "compared for equality only. Null when the source has nothing to match.")
     membership: Membership = Field(default="unknown", description="Membership class reported by the source.")
+    account_role: AccountRole = Field(default="primary", description="primary for a person's main account (the "
+                                      "single sign-on account), secondary for another account of the same person "
+                                      "(a native login). Accounts of one person share a match key (R2).")
 
 
 class ErpProject(_Frozen):
@@ -366,11 +371,14 @@ class UserMatch(_Frozen):
     user_ref: Handle = Field(description="ERP user handle.")
     outcome: MatchOutcome = Field(description="See MATCH_OUTCOME_MEANINGS.")
     person: Optional[Handle] = Field(default=None, description="Matched org chart person; set exactly when matched.")
+    primary_user: Optional[Handle] = Field(default=None, description="Primary account the user resolves to (itself "
+                                           "for a primary); set exactly when matched.")
 
     @model_validator(mode="after")
     def _rules(self):
-        if (self.outcome == "matched") != (self.person is not None):
-            raise ValueError("a person is set exactly when matched")
+        if (self.outcome == "matched") != (self.person is not None) or \
+                (self.outcome == "matched") != (self.primary_user is not None):
+            raise ValueError("person and primary_user are set exactly when matched")
         return self
 
 
@@ -415,7 +423,8 @@ class CategoryTotal(_Frozen):
 class ResourceHours(_Frozen):
     """Hours one user recorded on the project."""
 
-    user_ref: Handle = Field(description="ERP user handle.")
+    user_ref: Handle = Field(description="ERP user handle of the primary account; a secondary account's hours "
+                             "are folded into it.")
     hours: Decimal = Field(ge=0, description="Exact sum of hours.")
 
 
