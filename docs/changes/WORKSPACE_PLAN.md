@@ -27,7 +27,7 @@ Choices made in code for review:
 - A region rule applies to org chart members of the project's region, so every full member in a region sees its projects at the rule's level. Set that rule to `none` or remove it for stakeholder-only visibility.
 - Personal spaces are planned only for `full_member` entries with a manager; the manager is the only extra viewer. Workspace owners and administrators still see them (finding `admins_retain_visibility`).
 
-Validation on a reconstructed slice: 37 tests passed with no failures or skips on Python 3.12 and Pydantic 2.13.4. `_Frozen`, `ExternalReference`, `canonical_digest` and `IdempotencyLedger` were copies of the repository code. `pyproject.toml` and `scripts/check_release.py` were rebuilt byte-for-byte (Git blob hashes matched `main`) before editing. The release check on the reconstructed tree reported no issues; a scan of the new files for enterprise vocabulary found none.
+Validation on a reconstructed slice: 39 tests passed with no failures or skips on Python 3.12 and Pydantic 2.13.4. `_Frozen`, `ExternalReference`, `canonical_digest` and `IdempotencyLedger` were copies of the repository code. `pyproject.toml` and `scripts/check_release.py` were rebuilt byte-for-byte (Git blob hashes matched `main`) before editing. The release check on the reconstructed tree reported no issues; a scan of the new files for enterprise vocabulary found none.
 
 Not run: the full repository gate, coverage, Python 3.11, `dmgov accept`, the private term scan, PostgreSQL, NATS, Docker and HTTP. The sandbox has no internet access and no full checkout, so hosted CI is separate evidence.
 
@@ -43,5 +43,6 @@ Coordinator decisions (2026-12-24):
 - Sizing thresholds are set by service managers and supplied as a versioned `SizingPolicy`.
 - Region rules stay provisional and will be refined later.
 - The command id scheme and `COMMAND_NAMESPACE` are accepted.
+- Every full member has a company email by employee class rule. Duplicate ERP accounts of one person resolve to the single sign-on account as primary; native logins are secondary. Implemented as `ErpUser.account_role` (default `primary`, so existing payloads load unchanged), `primary_accounts`, `UserMatch.primary_user`, and hours folded into the primary in sizing.
 
 Not implemented or claimed: any live read or write, permission change, production policy, measured domain project size, deletion, demotion, time-entry move, exactly-once external write, merge or deployment.
