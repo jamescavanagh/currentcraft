@@ -20,7 +20,8 @@ from app.application.workspace_plan import (CONTRACTS, AccessPolicy, CommandRece
                                             ExecutionAuthority, OrgChart, Refused, SizingPolicy,
                                             WorkspaceInventory, discover_homes, execute_plan, make_command,
                                             match_users, plan_migration, prepare, propose_access,
-                                            render_sizing_doc, size_project)
+                                            primary_accounts, render_sizing_doc, size_project)
+from app.application.workspace_plan.contracts import ResourceHours  # noqa: E402
 from app.infrastructure.workspace_plan import InMemoryDestination, JsonRegistryStore, load_bundle  # noqa: E402
 
 FIXTURE = ROOT / "tests" / "fixtures" / "workspace_plan" / "synthetic.json"
@@ -121,6 +122,33 @@ class MatchingAndDiscoveryTests(Base):
         self.assertEqual(got["u.twin"], ("ambiguous", None))
         self.assertEqual(got["u.ghost"], ("unmatched", None))
         self.assertEqual(got["u.nokey"], ("no_key", None))
+
+    def test_secondary_account_resolves_to_its_primary(self):
+        match = next(m for m in self.report.matches if m.user_ref == "u.pm.native")
+        self.assertEqual((match.outcome, match.person, match.primary_user), ("matched", "p.pm", "u.pm"))
+        self.assertEqual(self.reading(2).resource_hours, (ResourceHours(user_ref="u.pm", hours=Decimal("18.0")),))
+        pm = [a for a in self.report.access if a.project_id == pid(10) and a.person == "p.pm"]
+        self.assertEqual([(a.level, a.rule_ids) for a in pm], [("edit", ("rule.pm", "rule.region"))])
+        self.assertEqual(self.report.dashboard.users_unresolved, 3)
+
+    def test_account_roles_that_cannot_resolve_are_ambiguous(self):
+        data = raw()
+        users = data["snapshot"]["users"]
+        native = next(u for u in users if u["user_ref"] == "u.pm.native")
+        for roles, expected in ((("primary", "primary"), {"u.pm": None, "u.pm.native": None}),
+                                (("secondary", "secondary"), {"u.pm": None, "u.pm.native": None})):
+            with self.subTest(roles=roles):
+                next(u for u in users if u["user_ref"] == "u.pm")["account_role"] = roles[0]
+                native["account_role"] = roles[1]
+                snapshot = ErpSnapshot.model_validate(data["snapshot"])
+                got = {k: v for k, v in primary_accounts(snapshot).items() if k in expected}
+                self.assertEqual(got, expected)
+                outcomes = {m.user_ref: m.outcome for m in match_users(snapshot, self.chart)}
+                self.assertEqual((outcomes["u.pm"], outcomes["u.pm.native"]), ("ambiguous", "ambiguous"))
+        lone = ErpSnapshot.model_validate({**raw()["snapshot"], "users": [
+            {**native, "user_ref": "u.solo", "account_role": "secondary"}], "time_cards": [], "projects": [],
+            "lines": []})
+        self.assertEqual(primary_accounts(lone), {"u.solo": "u.solo"})
 
     def test_home_found_only_by_exact_key(self):
         self.assertEqual((self.discovery(2).outcome, self.discovery(2).home_kind), ("found", "task"))
